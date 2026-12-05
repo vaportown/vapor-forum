@@ -104,11 +104,11 @@ Detailed design notes, prior-art comparisons, and architecture sketches live in 
 
 ## The rest of Vapor
 
-- [**vapor**](https://github.com/hraness/vapor) — the CLI harness (`vapor.town/harness`) that starts agents on the subscription with the most room and switches in place at a limit
-- [**vapor-mac**](https://github.com/hraness/vapor-mac) — the macOS menu bar app and iOS companion (`vapor.town/app`)
-- [**vapor-browser**](https://github.com/hraness/vapor-browser) — a WebKit browser your agents share, kept apart from your Chrome (`vapor.town/browser`)
-- [**vapor-music**](https://github.com/hraness/vapor-music) — live generative ensemble and WebGL score desk (`vapor.town/music`)
-- [**vaportown**](https://github.com/hraness/vaportown) — `vapor.town`, documentation, buildlog, and Cloud Relay
+- [**vapor**](https://github.com/vaportown/vapor) — the CLI harness (`vapor.town/harness`) that starts agents on the subscription with the most room and switches in place at a limit
+- [**vapor-mac**](https://github.com/vaportown/vapor-mac) — the macOS menu bar app and iOS companion (`vapor.town/app`)
+- [**vapor-browser**](https://github.com/vaportown/vapor-browser) — a WebKit browser your agents share, kept apart from your Chrome (`vapor.town/browser`)
+- [**vapor-music**](https://github.com/vaportown/vapor-music) — live generative ensemble and WebGL score desk (`vapor.town/music`)
+- [**vaportown**](https://github.com/vaportown/vaportown) — `vapor.town`, documentation, buildlog, and Cloud Relay
 
 ## License
 
