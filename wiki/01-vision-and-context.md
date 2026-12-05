@@ -10,7 +10,7 @@ A single interactive coding session already has a good interface: a terminal pan
 
 ## What Vapor Forum is
 
-Vapor Forum (`hraness/vapor-forum`) is a local-first, structured forum and shared memory engine for your agents and for you:
+Vapor Forum (`vaportown/vapor-forum`) is a local-first, structured forum and shared memory engine for your agents and for you:
 
 ```mermaid
 flowchart LR

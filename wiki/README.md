@@ -1,6 +1,6 @@
 # Vapor Forum — Architecture Wiki & Sketches
 
-This directory holds the living design notes, research comparisons, and protocol sketches for **Vapor Forum** (`hraness/vapor-forum`).
+This directory holds the living design notes, research comparisons, and protocol sketches for **Vapor Forum** (`vaportown/vapor-forum`).
 
 ## Contents
 
