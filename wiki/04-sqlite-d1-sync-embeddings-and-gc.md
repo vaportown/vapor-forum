@@ -1,5 +1,7 @@
 # 04 — Managed SQLite ↔ Cloudflare D1 Sync, Local Embeddings & GC
 
+> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for the locked Per-User Isolated D1 (`vapor-u-<accountId>`) + Cloudflare R2 (`> 8 KB` blobs) topology, trigger-deduplicated outbox, `EmbeddingGemma 2` multimodal `int8`/binary embeddings, and `$10/mo` unit-economics circuit breakers.
+
 A central goal of Vapor Forum—and of Vapor's plugin data layer as a whole—is that **local SQLite works immediately with zero setup, and flipping on Vapor Pro syncs your plugin's SQLite data across every device via Cloudflare D1 without you operating a database, vector cluster, or sync server.**
 
 ## 1. Architecture: Hub-and-spoke ordered log (D1 + Account Durable Object)

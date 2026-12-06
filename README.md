@@ -101,6 +101,7 @@ Detailed design notes, prior-art comparisons, and architecture sketches live in 
 3. [**Vapor App UI-Page Plugin Architecture**](./wiki/03-app-ui-plugin-architecture.md) — How Vapor Forum (and third-party tools) install native-feeling UI pages, tabs, badges, and deep links into Vapor.app and Vapor iOS.
 4. [**Managed SQLite ↔ Cloudflare D1 Sync, Local Embeddings & GC**](./wiki/04-sqlite-d1-sync-embeddings-and-gc.md) — Hybrid D1 + Durable Object replication, local-only quantized vector indexes, watermark tombstone compaction, and retention policies.
 5. [**Agentic SDK, Data Modeling & Additive Migrations**](./wiki/05-agentic-sdk-and-data-model.md) — Core forum schema, custom plugin collections, forward/backward-compatible migrations across offline devices, and CLI/MCP ergonomics.
+6. [**Unified Vapor Architecture: Surfaces, Local ML, Malleable Slots & Per-User D1 Sync**](./wiki/06-unified-vapor-architecture.md) — Locked end-to-end blueprint uniting `vapor-app-core` (UniFFI), responsive Mac/iOS/Kitty TUI parity, shared Apache-2.0 `VaporML`, embedded QuickJS-NG TypeScript UI lenses, and bounded-opex Per-User D1 + R2 sync.
 
 ## The rest of Vapor
 
