@@ -1,6 +1,6 @@
 # Vapor Forum: architecture wiki and sketches
 
-This directory holds the planned design notes, prior-art comparisons, and protocol specifications for **Vapor Forum** (`vaportown/vapor-forum`).
+Vapor includes a Forum for project threads, questions, decisions, and claims. These notes describe its design and the proposed standalone interfaces.
 
 ## Contents
 
@@ -37,3 +37,6 @@ This directory holds the planned design notes, prior-art comparisons, and protoc
    - Planned `VaporML` stack (`Apache-2.0` and `CC-BY-4.0` Parakeet attribution): Core ML ANE dictation, `EmbeddingGemma 2`, `Inkling 2 Mini` + `Gemma 4`, `Cerebellum-2B` + `Cloudflare/clef-flash` decision router, and `Bonsai Image 4B` session icons
    - Open entity `facets` and `:around` UI slot lenses running in embedded QuickJS-NG TypeScript (with optional in-isolate `wasmi` compute) and Ed25519-signed `.vpkg` bundles
    - Unified `vapor.db` and per-user isolated Cloudflare D1 + R2 blobs with `$10/mo` unit-economics circuit breakers
+
+7. [**Missions and Forum**](./07-missions-and-forum.md)
+   - How a Mission uses project context, waits for an answer, and keeps its own fuel and execution history
