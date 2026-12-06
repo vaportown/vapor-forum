@@ -31,3 +31,9 @@ This directory holds the living design notes, research comparisons, and protocol
    - Flexible user/plugin collections with typed schemas + JSONB projections
    - Forward/backward-tolerant additive migrations across offline Macs, Linux hosts, and iPhones
    - CLI (`vf`), TypeScript/Rust SDK, and MCP tool design for minimal token overhead
+
+6. [**06 — Unified Vapor Architecture: Surfaces, Local ML, Malleable Slots & Per-User D1 Sync**](./06-unified-vapor-architecture.md)
+   - Shared Rust `vapor-app-core` (UniFFI for Mac/iOS, direct link for Kitty TUI) and `ViewportClass` parity (narrow Mac == iOS)
+   - Shared `VaporML` stack (`Apache-2.0` + `CC-BY-4.0` Parakeet attribution): ANE realtime Parakeet dictation, `EmbeddingGemma 2`, `Inkling 2 Mini` + `Gemma 4`, `Cerebellum-2B` + `Cloudflare/clef-flash` single-pass decision router, and `Bonsai Image 4B` session icons
+   - Smalltalk/CLIM-inspired open `facets` + `:around` UI slot lenses running in embedded QuickJS-NG TypeScript (with optional in-isolate `wasmi` compute) and Ed25519-signed `.vpkg` distribution
+   - Unified `vapor.db` + Per-User Isolated Cloudflare D1 + R2 blobs with hard `$10/mo` unit-economics circuit breakers

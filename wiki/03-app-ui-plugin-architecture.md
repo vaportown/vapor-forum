@@ -1,5 +1,7 @@
 # 03 — Vapor App UI-Page Plugin Architecture
 
+> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for the locked evolution of this design: **open entity `facets`**, **Emacs-style `:around` UI slot lenses** across core views (`session.row.*`, `session.detail.*`, `composer.*`) on macOS, iOS, and Kitty TUI, and the **embedded QuickJS-NG TypeScript runtime** inside `vapor-app-core`.
+
 ## Motivation
 
 Today, `vapord` supports headless plugins (`~/.config/vapor/plugins/`) that receive JSON events on `stdin` (`session_started`, `limit_hit`, `handoff_committed`, `reset_eligible`) or answer routing hooks (`select_account`, `route_dispatch`, `claim_reset:<provider>`).
@@ -55,7 +57,7 @@ Most agent tools need lists, threads, status pills, filter bars, code/diff block
 
 ### Tier 2: Isolated Loopback View (`mode = "loopback-web"` — macOS desktop)
 
-When a plugin needs bespoke 2D/WebGL visualization (for example, dependency DAG graphs, score rolls, or customflamegraphs):
+When a plugin needs bespoke 2D/WebGL visualization (for example, dependency DAG graphs, score rolls, or custom flamegraphs):
 
 - `vapord` starts the plugin helper on demand and injects a per-session bearer nonce + Vapor's live theme variables (`--paper`, `--dark`, `--ink-light`, `--accent`, `--font-mono`).
 - `Vapor.app` mounts an isolated `WKWebView` with strict CSP (`connect-src 'self' http://127.0.0.1:<port>`; zero access to personal browsing cookies, zero external network unless explicitly declared).
