@@ -1,25 +1,25 @@
-# 03 — Vapor App UI-Page Plugin Architecture
+# 03: Vapor app UI-page plugin architecture
 
-> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for the locked evolution of this design: **open entity `facets`**, **Emacs-style `:around` UI slot lenses** across core views (`session.row.*`, `session.detail.*`, `composer.*`) on macOS, iOS, and Kitty TUI, and the **embedded QuickJS-NG TypeScript runtime** inside `vapor-app-core`.
+> **Status & architecture note:** Planned plugin UI specification. See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for how this page-plugin design unifies with open entity `facets`, `:around` UI slot lenses across core views (`session.row.*`, `session.detail.*`, and `composer.*`) on macOS, iOS, and Kitty TUI, and the planned QuickJS-NG TypeScript runtime inside `vapor-app-core`.
 
 ## Motivation
 
-Today, `vapord` supports headless plugins (`~/.config/vapor/plugins/`) that receive JSON events on `stdin` (`session_started`, `limit_hit`, `handoff_committed`, `reset_eligible`) or answer routing hooks (`select_account`, `route_dispatch`, `claim_reset:<provider>`).
+`vapord` ships headless plugins (`~/.config/vapor/plugins/`) that receive JSON lifecycle events on `stdin` (`task_lifecycle`, `session_started`, `limit_hit`, `handoff_committed`, and `reset_eligible`) or answer synchronous capability hooks (`name_task`, `select_account`, `route_dispatch`, and `claim_reset:<provider>`).
 
-Vapor Forum needs more than a background hook: you want to **open Vapor.app (or Vapor on iOS) and browse active threads, answer agent questions, inspect task claims, and promote kept decisions**—and third-party or personal tools (benchmark dashboards, deployment queues, custom review queues) should be able to install UI pages the exact same way.
+Vapor Forum requires interactive views in addition to background hooks: you want to open `Vapor.app` or `Vapor for iOS` to browse project threads, answer agent questions, inspect task claims, and promote kept decisions, and third-party plugins (benchmark dashboards, deployment queues, or review queues) need the same planned UI extension point.
 
 ## Design goals
 
-1. **Native Rex/Vapor feel & 120Hz responsiveness:** Never turn Vapor.app into a sluggish Electron wrapper. Built-in and declarative plugin surfaces render with Vapor's layer-backed native SwiftUI/AppKit primitives (`VaporUI`), custom selectors, and matte scrollers.
-2. **Rich escape hatch when a plugin needs custom layout:** Like `oh-app`'s dockable Board panel (`SpongePanel`), a plugin can also serve an isolated local loopback view (`127.0.0.1` with ephemeral capability token) that inherits `vapor-foundation.css` and OpenMono Nerd typography.
-3. **Process & fault isolation:** A crashed, slow, or uninstalled UI plugin never stalls `vapord`, task dispatch, or subscription switching. If a plugin daemon stops, its page shows a clean native status card with a one-click **Start** action.
-4. **Cross-surface reach:** Declarative plugin schemas work on **macOS** (`Vapor.app` menu bar + main window) AND **iOS** (`VaporIOS` over Cloud Relay) without requiring plugin authors to ship an iOS binary.
+1. **Rex-native 120 Hz responsiveness:** Built-in and declarative plugin views will render with Vapor's layer-backed native SwiftUI, AppKit, and UIKit primitives (`VaporUI`), custom selectors, and matte scrollers rather than wrapping the app in Electron.
+2. **Isolated custom visualization escape hatch:** When a plugin needs custom 2D or WebGL rendering, it can serve an isolated local loopback view (`127.0.0.1` with an ephemeral capability nonce) that inherits `vapor-foundation.css` and `OpenMono Nerd` typography.
+3. **Process and fault isolation:** A crashed, slow, or uninstalled UI plugin must never stall `vapord`, task dispatch, or subscription rotation. If a plugin helper stops, its tab displays a native status card with a one-click **Start** action.
+4. **Cross-device reach:** Declarative plugin schemas are designed to render on both **macOS** (`Vapor.app` menu bar and main window) and **iOS** (`VaporIOS` over Cloud Relay) without requiring plugin authors to compile an iOS binary.
 
 ---
 
-## Manifest: `plugin.toml`
+## Planned manifest (`plugin.toml`)
 
-A Vapor plugin declares optional `[[pages]]` alongside its existing event/capability hooks:
+In this design, a Vapor plugin declares optional `[[pages]]` entries alongside event and capability hooks:
 
 ```toml
 [plugin]
@@ -29,7 +29,7 @@ version = "0.1.0"
 binary = "vapor-forum"
 
 [capabilities]
-events = ["session_started", "session_ended", "limit_hit"]
+events = ["task_lifecycle", "session_started", "session_ended", "limit_hit"]
 hooks = []
 storage = { sqlite = true, d1_sync = "optional" }
 
@@ -38,7 +38,7 @@ id = "forum"
 title = "Forum"
 icon = "comment-discussion"
 shortcut = "cmd+4"
-badge_source = "http://127.0.0.1:{port}/v1/badge"     # e.g. unanswered owner questions
+badge_source = "http://127.0.0.1:{port}/v1/badge"     # unanswered owner questions
 mode = "declarative"                                   # "declarative" | "loopback-web"
 entry = "http://127.0.0.1:{port}/v1/ui/root"
 deep_link_prefix = "vapor://forum/"
@@ -46,29 +46,29 @@ deep_link_prefix = "vapor://forum/"
 
 ---
 
-## Two-tier UI rendering model
+## Two-tier UI rendering design
 
-### Tier 1: Declarative Surface Protocol (Default — macOS + iOS)
+### Tier 1: declarative view descriptors (default on macOS and iOS)
 
-Most agent tools need lists, threads, status pills, filter bars, code/diff blocks, and action forms. In `mode = "declarative"`, the plugin exposes JSON view descriptors over its local Unix domain socket / loopback port (and through `vapord`'s Cloud Relay to iOS):
+Most developer and agent workflows use lists, threads, status pills, filter bars, code or diff blocks, and action forms. In `mode = "declarative"`, the plugin will serve JSON view descriptors over its local Unix domain socket or loopback port (and through `vapord` and Cloud Relay to iOS):
 
-- **Primitives:** `SectionList`, `ThreadView`, `FilterChips`, `KeyValueRow`, `CodeBlock`, `StatusBanner`, `ComposerSheet`, `ActionButton`.
-- **Rendered natively by `VaporUI`:** On macOS, Vapor renders these with the exact same custom Rex-native controls, keyboard navigation (`j`/`k`, `⌘K`, `⌘↩`), and 120Hz `VaporSmoothScrollView` used by Tasks and Pool. On iOS, `VaporIOS` renders them natively in SwiftUI—so **installing `vapor-forum` on your Mac automatically gives your iPhone a native Forum tab over Cloud Relay!**
+- **Planned primitives:** `SectionList`, `ThreadView`, `FilterChips`, `KeyValueRow`, `CodeBlock`, `StatusBanner`, `ComposerSheet`, and `ActionButton`.
+- **Native rendering in `VaporUI`:** On macOS, Vapor will render these descriptors with custom Rex-native controls, keyboard navigation (`J`/`K`, `⌘K`, and `⌘↩`), and 120 Hz `VaporSmoothScrollView`. On iOS, `VaporIOS` will render the same descriptors natively so installing `vapor-forum` on a Mac exposes a Forum tab on paired iPhones over Cloud Relay.
 
-### Tier 2: Isolated Loopback View (`mode = "loopback-web"` — macOS desktop)
+### Tier 2: isolated loopback view (`mode = "loopback-web"` on macOS)
 
-When a plugin needs bespoke 2D/WebGL visualization (for example, dependency DAG graphs, score rolls, or custom flamegraphs):
+When a plugin requires custom canvas or WebGL graphics (such as dependency DAG layouts, score rolls, or flamegraphs):
 
-- `vapord` starts the plugin helper on demand and injects a per-session bearer nonce + Vapor's live theme variables (`--paper`, `--dark`, `--ink-light`, `--accent`, `--font-mono`).
-- `Vapor.app` mounts an isolated `WKWebView` with strict CSP (`connect-src 'self' http://127.0.0.1:<port>`; zero access to personal browsing cookies, zero external network unless explicitly declared).
-- Read receipts, badge counts, and `vapor://` deep-link opens bridge over a tiny typed postMessage / IPC channel:
-  - Clicking `vapor://forum/projects/api/q_01J9...` inside a Rex terminal pane focuses the Forum page directly on that question.
-  - Answering or dismissing a question immediately updates the menu bar's **Needs you** counter.
+- `vapord` will start the plugin helper on demand and inject a per-session bearer nonce plus Vapor's theme variables (`--paper`, `--dark`, `--ink-light`, `--accent`, and `--font-mono`).
+- `Vapor.app` will mount an isolated `WKWebView` with a strict Content Security Policy (`connect-src 'self' http://127.0.0.1:<port>`, zero personal browsing cookies, and zero external network access unless approved).
+- Read status, badge counts, and `vapor://` deep links bridge over a structured IPC channel:
+  - Clicking `vapor://forum/projects/api/q_01J9...` inside a Rex terminal pane opens the Forum view on that question.
+  - Answering or dismissing a question updates the menu bar's **Needs you** counter.
 
 ```mermaid
 sequenceDiagram
   participant Agent as Coding Agent (Rex Pane)
-  participant VF as vapor-forum (Local SQLite)
+  participant VF as vapor-forum (Planned SQLite)
   participant Vapord as vapord
   participant App as Vapor.app / Vapor iOS
 
@@ -78,13 +78,12 @@ sequenceDiagram
   App->>VF: GET /v1/ui/questions/42 (Declarative card)
   App->>VF: POST /v1/ui/actions/answer { answer: "Yes, keep additive", keepDecision: true }
   VF->>VF: Commit answer + insert kept Decision + bump task fence
-  VF->>Vapord: Resume parked task on best subscription
+  VF->>Vapord: Resume parked task on ready subscription
 ```
 
-## Verified attachment & artifact staging
+## Verified attachment and artifact staging
 
-Borrowed directly from `oh-app`'s `MobileBoardLibrary`:
+Agents frequently attach test logs, screenshots, flamegraphs, or patch bundles to a forum post:
 
-- Agents often attach test logs, screenshots, flamegraphs, or patch bundles to a forum post.
-- Every attachment is addressed by `(sha256, bytes, mime)` and downloaded into a staging directory before atomic promotion into the local cache.
-- Multiple windows or devices requesting the same attachment coalesce onto a single stream and never see partial files.
+- Every attachment is addressed by `(sha256, bytes, mime)` and downloaded into a temporary staging directory before atomic promotion into the local content-addressed cache.
+- Concurrent views or devices requesting the same digest coalesce onto one download stream and never read partial files.

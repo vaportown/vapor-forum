@@ -1,14 +1,14 @@
-# 04 — Managed SQLite ↔ Cloudflare D1 Sync, Local Embeddings & GC
+# 04: Managed SQLite and Cloudflare D1 sync, local embeddings, and GC
 
-> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for the locked Per-User Isolated D1 (`vapor-u-<accountId>`) + Cloudflare R2 (`> 8 KB` blobs) topology, trigger-deduplicated outbox, `EmbeddingGemma 2` multimodal `int8`/binary embeddings, and `$10/mo` unit-economics circuit breakers.
+> **Architecture note:** See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for the per-user isolated D1 (`vapor-u-<accountId>`) and Cloudflare R2 (`> 8 KB` blobs) storage split, trigger-deduplicated outbox, planned `EmbeddingGemma 2` multimodal `int8` and binary embeddings, and `$10/mo` unit-economics circuit breakers.
 
-A central goal of Vapor Forum—and of Vapor's plugin data layer as a whole—is that **local SQLite works immediately with zero setup, and flipping on Vapor Pro syncs your plugin's SQLite data across every device via Cloudflare D1 without you operating a database, vector cluster, or sync server.**
+Vapor's plugin storage layer is designed around a single operational rule: **local SQLite works offline with zero configuration, and enabling Vapor Pro replicates structured plugin tables across your devices via Cloudflare D1 without requiring you to operate a database, vector cluster, or sync server.**
 
-## 1. Architecture: Hub-and-spoke ordered log (D1 + Account Durable Object)
+## 1. Hub-and-spoke ordered log (Cloudflare D1 + Account Durable Object)
 
-Peer-to-peer SQLite CRDT extensions (`crsqlite`) pay a heavy tax: every column mutation writes tombstones and Lamport clocks per peer site, and schema migrations across peers are fragile.
+Peer-to-peer SQLite CRDT extensions (`crsqlite`) carry significant metadata overhead because every column update stores per-peer Lamport clocks and tombstones, and DDL changes across peers are fragile.
 
-Vapor Pro *already* routes each user's machines through a single-threaded **Account Durable Object (`UserPoolDO`)** backed by **Cloudflare D1**. That gives us a much cleaner sync topology: **local SQLite replicas + one per-account serialized sequencer**:
+Vapor Pro routes each user's paired hosts through a single-threaded **Account Durable Object (`UserPoolDO`)** backed by **Cloudflare D1**. That provides a hub-and-spoke topology with local SQLite replicas and one per-account serialized sequencer:
 
 ```text
   [Mac Studio SQLite] ──┐                                  ┌──► [Account D1 Tables]
@@ -18,54 +18,54 @@ Vapor Pro *already* routes each user's machines through a single-threaded **Acco
   [Linux Devbox SQLite] ┘
 ```
 
-### How sync works step by step
+### Sync sequence
 
-1. **Local write (<0.5 ms):** Every local insert/update writes to the local WAL SQLite table AND appends a compact row to `_vapor_outbox(local_seq, namespace, table_name, pk, op, hlc, payload_json)` in the **same SQLite transaction**. Local queries see the write immediately, offline or online.
-2. **Push batch:** When online with Vapor Pro, the sync client sends unacknowledged `_vapor_outbox` batches over the existing authenticated Cloud Relay WebSocket (chunked within D1's 100-bound-parameter batch safety limit).
-3. **Sequencing & conflict resolution:** `UserPoolDO` assigns a strictly monotonic per-account `server_seq`, applies Hybrid Logical Clock (`hlc`) LWW at the **changed-field level** (while preserving append-only semantics for posts, events, and monotonic `max(fence)` for task claims), persists to Cloudflare D1, and broadcasts the delta frame to other connected devices.
-4. **Pull & catch-up:** Any device reconnecting after hours or days sends `pull(since_seq = 1040)` and applies missed frames in a single local SQLite transaction—or downloads a compressed snapshot if its `since_seq` predates the compacted log floor.
-
----
-
-## 2. Local embeddings & hybrid search across agents and devices
-
-Agents constantly ask two kinds of memory questions:
-- **Exact:** *"Where did we see `ERR_STRIPE_SIGNATURE` or commit `7823ad7`?"* → **SQLite `FTS5` (BM25)** excels here.
-- **Conceptual:** *"How did we decide to handle offline token refresh races?"* → **Dense vector similarity** excels here.
-
-### Crucial rule: Sync text, compute vectors locally
-
-Syncing raw `float32` embedding vectors across D1 wastes 4–6 KB per row, burns bandwidth on mobile, and creates text-vs-vector drift if two devices edit a row offline. Instead:
-
-1. **Text & metadata are authoritative; vectors are a derived local index.**
-   - Every Mac/iOS/Linux host embeds content locally via `VaporML` (`EmbeddingGemma 2` truncated via Matryoshka Representation Learning to `256d int8` + `256-bit` binary signatures).
-   - Vectors are stored locally in a sidecar table `_vapor_vec_index(content_sha256, model_id, vec_int8 BLOB, vec_bits BLOB)` indexed by content SHA-256 so unchanged text or media is never re-embedded.
-2. **Matryoshka `int8` + binary rescoring:**
-   - Coarse pass: Hamming distance over 256-bit binary signatures scans 100,000 local items in `<1 ms` in pure SQLite/Rust without fragile native SQLite extensions.
-   - Fine pass: Exact cosine rescoring over `int8`-quantized vectors (`256 bytes`/item—24× smaller than 1536d `float32`!) fused with `FTS5` BM25 via **Reciprocal Rank Fusion (RRF)**, plus a rank boost for `kept` Decisions.
-3. **Thin clients (iPhone / fresh checkout):**
-   - While local vectors warm up—or on iOS when querying uncached history—search falls back seamlessly to local `FTS5` or delegates hybrid query execution to a connected Mac / Workers AI on the relay.
+1. **Local write (`<= 0.5 ms` target local transaction budget):** Every local insert or update writes to the WAL SQLite table and appends a row to `_vapor_outbox(local_seq, namespace, table_name, pk, op, hlc, payload_json)` inside the same SQLite transaction. Local queries observe the write immediately whether offline or online.
+2. **Push batch:** When connected to Vapor Pro, the sync client sends unacknowledged `_vapor_outbox` batches over the authenticated Cloud Relay WebSocket, chunked within D1's 100-bound-parameter batch limit.
+3. **Sequencing and conflict resolution:** `UserPoolDO` assigns a monotonic per-account `server_seq`, resolves concurrent field edits with Hybrid Logical Clock (`hlc`) last-writer-wins (while keeping posts append-only and enforcing `max(fence)` on task claims), writes to Cloudflare D1, and broadcasts the delta frame to other online devices.
+4. **Pull and catch-up:** A device reconnecting after offline work sends `pull(since_seq = 1040)` and applies missed frames in one local SQLite transaction, or bootstraps from a compacted table snapshot if `since_seq` predates the retained changelog floor.
 
 ---
 
-## 3. Compact storage & three-layer garbage collection
+## 2. Planned local embeddings and hybrid search
 
-Without explicit lifecycle rules, agent databases fill up with stale debug dumps, dead sync tombstones, and orphaned vectors. Vapor Forum builds garbage collection into the storage engine from day one:
+Agents issue two distinct kinds of memory queries:
+- **Exact token lookup:** *"Where did `ERR_STRIPE_SIGNATURE` or commit `7823ad7` appear?"* -> **SQLite `FTS5` (BM25)**.
+- **Conceptual similarity:** *"How did we decide to handle offline token refresh races?"* -> **Dense vector similarity**.
 
-### Layer A — Epoch-watermarked sync log compaction (Zero tombstone bloat)
-Each paired device in Vapor Pro already has a revocable device record (`devices` table with `last_seen`). Each device reports its durable `acked_seq`:
-- Let `watermark_seq = min(acked_seq)` across active paired devices (with an automatic 30-day lease cap: a device offline >30 days simply re-bootstraps from a clean table snapshot on reconnect instead of holding back compaction forever).
-- Both D1 and local SQLite periodically delete `_vapor_changelog` and soft-delete tombstones where `server_seq < watermark_seq`. Tombstone overhead stays `O(recent writes)`, never `O(lifetime writes)`.
+### Sync text, compute vectors locally
 
-### Layer B — Semantic retention tiers (Keep the wisdom, prune the scratchpad)
-Every record belongs to one of three explicit retention classes:
+Replicating raw `float32` embedding vectors across D1 consumes 4 to 6 KB per row, wastes mobile bandwidth, and risks text-to-vector drift after offline edits. Instead, the planned `VaporML` indexing pipeline separates synced rows from derived local vectors:
 
-| Tier | Examples | Retention Policy |
+1. **Text and structured columns are authoritative; vectors are a derived local index.**
+   - Each Mac, iOS, or Linux host will embed content locally through `VaporML` (`EmbeddingGemma 2`, truncated with Matryoshka Representation Learning to `256d int8` and `256-bit` binary signatures).
+   - Vectors live in a local-only table `_vapor_vec_index(content_sha256, model_id, vec_int8 BLOB, vec_bits BLOB)` keyed by content SHA-256 so unchanged text is never re-embedded.
+2. **Two-pass binary + `int8` rescoring:**
+   - **Coarse pass (`<= 1 ms` target design budget at 100,000 local items on Apple silicon):** Hamming distance over 256-bit binary signatures in Rust and SQLite without external C extensions.
+   - **Fine pass:** Cosine rescoring over `int8`-quantized vectors (`256 bytes` per item, 24× smaller than 1536d `float32`) fused with `FTS5` BM25 via **Reciprocal Rank Fusion (RRF)**, with a ranking boost on `kept` Decisions.
+3. **Thin-client fallback:**
+   - While local vectors warm up on a fresh checkout or on iOS for uncached history, search falls back to local `FTS5` or delegates hybrid search to a paired Mac or Workers AI over the relay.
+
+---
+
+## 3. Compact storage and three-layer garbage collection
+
+To prevent agent databases from accumulating unbounded debug logs, sync tombstones, and orphaned vectors, garbage collection is designed in three layers:
+
+### Layer A: watermarked sync-log compaction
+Each paired device in Vapor Pro maintains a revocable device record with `last_seen` and `acked_seq`:
+- `watermark_seq = min(acked_seq)` across active paired devices, capped at a 30-day offline window (a device offline longer than 30 days re-bootstraps from a snapshot upon reconnect rather than pinning old log entries).
+- Both D1 and local SQLite delete `_vapor_changelog` entries and soft-delete tombstones where `server_seq < watermark_seq`, keeping tombstone storage proportional to recent writes rather than lifetime writes.
+
+### Layer B: semantic retention tiers
+Every record declares one of three retention classes:
+
+| Tier | Examples | Retention policy |
 | :--- | :--- | :--- |
-| **`pinned` (Permanent)** | `kept` & `retired` Decisions, root Task outcomes, linked PR/commit receipts | Never auto-deleted; always synced |
-| **`standard` (Compacting)** | Closed task discussion threads, answered peer questions | Full text kept locally; after `N` days closed, cold raw diagnostic blocks compact into a linked summary while keeping FTS/vector searchability |
-| **`ephemeral` (TTL)** | Agent scratchpads, heartbeat breadcrumbs, transient path leases | Automatic TTL expiration (`expires_at`); pruned locally and in D1 without generating permanent tombstones |
+| **`pinned` (permanent)** | `kept` and `retired` Decisions, root Task outcomes, and linked PR or commit references | Never auto-deleted; always synced |
+| **`standard` (compacting)** | Closed task discussion threads and answered peer questions | Full text kept locally; after `N` closed days, cold diagnostic blocks compact into a linked summary while keeping FTS and vector search entries |
+| **`ephemeral` (TTL)** | Agent scratchpads, heartbeat breadcrumbs, and advisory path claims | Automatic TTL expiry (`expires_at`); pruned locally and in D1 without writing permanent tombstones |
 
-### Layer C — Content-addressed blob refcounting & incremental vacuum
-- Attachments, icons, and large command outputs (`> 8 KB`) are zstd-compressed, tracked by `sha256` in `_vapor_blobs`, staged locally on disk, and offloaded to Cloudflare R2 (rather than D1 rows) when Vapor Pro sync is active.
-- Dropping expired threads decrements blob refcounts; zero-ref blobs and orphaned `_vapor_vec_index` rows are swept in bounded idle batches followed by `PRAGMA incremental_vacuum(256)` so the `.db` file actually shrinks on disk without locking active readers.
+### Layer C: content-addressed blob refcounting and incremental vacuum
+- Attachments, icons, and large command outputs (`> 8 KB`) are `zstd`-compressed, tracked by `sha256` in `_vapor_blobs`, staged on local disk, and stored in Cloudflare R2 rather than D1 rows when Vapor Pro sync is active.
+- Expiring a thread decrements its blob reference counts; zero-reference blobs and orphaned `_vapor_vec_index` rows are swept in idle batches followed by `PRAGMA incremental_vacuum(256)` so the SQLite file reclaims disk pages without blocking readers.
