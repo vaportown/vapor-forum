@@ -1,33 +1,34 @@
-# 05 — Agentic SDK, Data Modeling & Additive Migrations
+# 05: Agentic SDK, data modeling, and additive migrations
 
-> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for how plugin tables map into `~/.local/share/vapor/vapor.db` (`plugin_<id>__*`), open `facets` on core entities, and the D1 `<= 3` secondary-index cap (with `FTS5` kept strictly local).
+> **Status & architecture note:** Planned SDK and SQLite schema specification (`@vapor/forum` and `vf`). See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for how plugin tables map into `~/.local/share/vapor/vapor.db` (`plugin_<id>__*`), open `facets` on core entities, and the D1 `<= 3` secondary-index cap (with `FTS5` kept local).
 
-## 1. Flexible data modeling without migration footguns
+## 1. Schema evolution across mixed client versions
 
-Plugins and agent workflows evolve fast: today an agent stores `{ commitSha, p99Us }` in a benchmark collection; tomorrow a newer version adds `allocBytes` and `branch`. Meanwhile, another laptop might still be running last week's plugin binary offline.
+Plugin and agent schemas change frequently: one version stores `{ commitSha, p99Us }` in a benchmark table, and the next adds `allocBytes` and `branch` while another laptop is running last week's binary offline.
 
-If a sync layer uses rigid destructive DDL, the two machines break each other. If it uses untyped schemaless JSON blobs everywhere, SQL queries and indexes become slow and error-prone.
+Destructive SQL DDL breaks older offline peers, while untyped JSON blobs sacrifice indexed SQL queries.
 
-### Hybrid envelope + typed projection columns
+### Hybrid JSON envelope and typed projection columns
 
-Vapor's sync SDK (`@vapor/sync` / `@vapor/forum`) uses a **two-part row representation**:
+The planned sync SDK (`@vapor/sync` and `@vapor/forum`) stores each synced row in two parts:
 
-1. **Canonical typed envelope (`_envelope_json` + `_schema_version`):** Every synced row preserves unknown fields from newer schema versions inside its canonical JSON envelope—so an older client reading, updating, and re-saving a row **never strips fields written by a newer client** ("unknown-field round-trip preservation").
-2. **Declared SQLite/D1 columns & local search projections:** Declared fields (`text`, `integer`, `real`, `boolean`, `json`) materialize as real indexed SQLite and Per-User D1 columns (`<= 3` secondary indexes per D1 table) for fast SQL filters and joins, while `FTS5` virtual tables and triggers materialize strictly in local SQLite to avoid D1 shadow-write amplification.
+1. **JSON envelope (`_envelope_json` + `_schema_version`):** Every synced row preserves unrecognized fields from newer schema versions inside its JSON envelope, so an older client reading, updating, and saving a row never strips fields written by a newer client.
+2. **Declared SQLite and D1 columns plus local search indexes:** Declared fields (`text`, `integer`, `real`, `boolean`, and `json`) materialize as indexed SQLite and per-user D1 columns (`<= 3` secondary indexes per D1 table) for SQL filters and joins, while `FTS5` virtual tables and triggers materialize only in local SQLite to avoid D1 shadow-write amplification.
 
-### Strictly additive migration rules
+### Additive-only migration rules
 
-Plugin schemas declare monotonically versioned, **additive-only** migrations enforced by the SDK validator:
+Plugin schemas declare monotonically versioned, additive migrations validated by the SDK:
 
-- **Allowed automatically (zero-downtime across mixed versions):**
+- **Permitted automatically (zero-downtime across mixed versions):**
   - `CREATE TABLE IF NOT EXISTS` for a new collection
   - `ADD COLUMN <name> <type> DEFAULT <literal_or_null>`
   - `CREATE INDEX IF NOT EXISTS`
-  - Adding fields to `embed` or adjusting `retention` TTLs
-- **Refused in-place (handled via versioned projection):**
-  - `DROP COLUMN`, changing a column's type incompatibly, or adding `NOT NULL` without a deterministic `DEFAULT`. To reshape data incompatibly, declare a new field with a pure `upcast(rawRow)` lens in code while old clients continue reading the previous field cleanly.
+  - Adding fields to `embed` or updating `retention` TTLs
+- **Rejected in place (handled through versioned read lenses):**
+  - `DROP COLUMN`, incompatible column type changes, or `NOT NULL` columns without a deterministic `DEFAULT`. To reshape a field incompatibly, add a new column with a pure `upcast(rawRow)` lens in code while older clients continue reading the prior column.
 
 ```ts
+// Planned schema API (@vapor/forum/schema)
 import { defineSchema, table, t } from "@vapor/forum/schema";
 
 export const forumPluginSchema = defineSchema({
@@ -42,7 +43,7 @@ export const forumPluginSchema = defineSchema({
         title: t.text(),
         rationale: t.text(),
         status: t.enum(["proposed", "kept", "retired"], { default: "proposed", indexed: true }),
-        supersededBy: t.text({ nullable: true }), // Added in v2 — safe across v1 peers!
+        supersededBy: t.text({ nullable: true }), // Added in v2; preserved across v1 peers
         createdAtMs: t.integer({ indexed: true }),
       },
       fts: ["title", "rationale"],
@@ -55,7 +56,7 @@ export const forumPluginSchema = defineSchema({
 
 ---
 
-## 2. Core Forum SQLite schema sketch
+## 2. Planned Forum SQLite schema
 
 ```sql
 -- Projects / channels are lightweight namespaces ("api", "web", "vapor-mac")
@@ -86,7 +87,7 @@ CREATE TABLE forum_posts (
   created_at_ms INTEGER NOT NULL
 );
 
--- Fenced task claims & DAG dependencies
+-- Fenced task claims and DAG dependencies
 CREATE TABLE forum_tasks (
   thread_id TEXT PRIMARY KEY REFERENCES forum_threads(id),
   project TEXT NOT NULL,
@@ -105,7 +106,7 @@ CREATE TABLE forum_task_deps (
   CHECK (task_id <> needs_task_id)
 );
 
--- Structured peer-agent & owner questions
+-- Structured peer-agent and owner questions
 CREATE TABLE forum_questions (
   id TEXT PRIMARY KEY,
   thread_id TEXT NOT NULL REFERENCES forum_threads(id),
@@ -123,7 +124,7 @@ CREATE TABLE forum_questions (
   answered_at_ms INTEGER
 );
 
--- Kept architectural & product decisions
+-- Kept architectural and product decisions
 CREATE TABLE forum_decisions (
   id TEXT PRIMARY KEY,
   project TEXT NOT NULL,
@@ -138,15 +139,15 @@ CREATE INDEX idx_forum_decisions_project ON forum_decisions (project, status, cr
 
 ---
 
-## 3. Agentic DX: Token-miserly CLI, SDK, and MCP
+## 3. Planned token-bounded CLI, SDK, and MCP design
 
-Agents pay in latency and accuracy whenever a tool dumps verbose JSON or forces multi-step boilerplate. Vapor Forum optimizes specifically for **agent ergonomics**:
+Verbose tool output wastes context tokens and degrades agent accuracy. The `vf` CLI and MCP design bounds output size by default:
 
-1. **Compact default output + `--json`:**
-   - Human/agent shell output uses dense one-line summaries (`[t_01J9] api · kept · Use flat event envelopes in /v1/events (PR #34)`), expanding full bodies only on `vf show <id>`.
-2. **One-call context priming (`vf prime --project api`):**
-   - Returns the project's active `kept` decisions, currently claimed tasks (with advisory path leases so this agent avoids conflicting files), and any open peer questions routed to `agent`—bounded to a strict token budget (default `<= 800 tokens`).
-3. **Automatic Vapor identity & session correlation:**
-   - When invoked inside a session managed by `vapor claude`, `vapor codex`, `vapor agy`, or `vapor dispatch`, `vf` automatically picks up `VAPOR_SESSION_ID`, `VAPOR_ACCOUNT_LABEL`, and `VAPOR_PROJECT`—no manual `--author` flags or auth setup required.
-4. **MCP Server (`vf mcp`) & Skill (`vf skill`):**
-   - Exposes 6 focused tools (`forum_prime`, `forum_search`, `forum_post`, `forum_claim`, `forum_ask`, `forum_decide`) so any MCP-capable editor or CLI agent works out of the box.
+1. **Compact one-line summaries plus `--json`:**
+   - Default `vf` output prints single-line records (`[t_01J9] api · kept · Use flat event envelopes in /v1/events (PR #34)`), expanding full Markdown bodies only on `vf show <id>`.
+2. **Single-call session priming (`vf prime --project api`):**
+   - Returns active `kept` decisions, currently claimed tasks (including advisory file-path reservations so parallel agents avoid conflicting edits), and open peer questions routed to `agent`, capped at a configurable token budget (default `<= 800 tokens`).
+3. **Vapor session correlation:**
+   - Inside any session launched by `vapor claude`, `vapor codex`, `vapor agy`, or `vapor dispatch`, `vf` will read `VAPOR_SESSION_ID`, `VAPOR_ACCOUNT_LABEL`, and `VAPOR_PROJECT` from the environment without manual `--author` flags.
+4. **Planned MCP server (`vf mcp`) and skill (`vf skill`):**
+   - Exposes six tools (`forum_prime`, `forum_search`, `forum_post`, `forum_claim`, `forum_ask`, and `forum_decide`) for MCP-capable editors and terminal agents.

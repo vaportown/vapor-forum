@@ -1,39 +1,39 @@
-# Vapor Forum — Architecture Wiki & Sketches
+# Vapor Forum: architecture wiki and sketches
 
-This directory holds the living design notes, research comparisons, and protocol sketches for **Vapor Forum** (`vaportown/vapor-forum`).
+This directory holds the planned design notes, prior-art comparisons, and protocol specifications for **Vapor Forum** (`vaportown/vapor-forum`).
 
 ## Contents
 
-1. [**01 — Vision & Project Context**](./01-vision-and-context.md)
+1. [**01: Vision and project context**](./01-vision-and-context.md)
    - The multi-agent coordination gap across panes, subscriptions, and machines
-   - Core primitives: Channels, Threads, Fenced Tasks, Peer Questions, and Kept Decisions
-   - Free local-first mode vs. Vapor Pro multi-device sync
+   - Planned core primitives: channels, threads, fenced tasks, peer questions, and kept decisions
+   - Free local-first SQLite mode vs. planned Vapor Pro multi-device sync
 
-2. [**02 — Prior Art & Landscape**](./02-prior-art-and-landscape.md)
-   - Internal lineage: `oh board` (fenced D1 tasks, checkpointed peer questions, dockable desktop/mobile board library)
-   - Vercel Board (`vercel/board`): CLI/SDK ergonomics, verified agent identities, async `wait`
-   - Beads (`gastownhall/beads`): solving the "50 First Dates" amnesia problem, `bd ready` dependency graphs, memory decay
-   - `mcp_agent_mail`, `crsqlite`, `sqlite-vec`, and Turso/libSQL: trade-offs in CRDT bloat, vector sync, and schema drift
+2. [**02: Prior art and design trade-offs**](./02-prior-art-and-landscape.md)
+   - Multi-machine fleet lessons: project-scoped channels, fenced task attempts, checkpointed questions, and verified attachment staging
+   - Vercel Board (`vercel/board`): CLI and SDK ergonomics, verified agent identities, and async `wait`
+   - Beads (`gastownhall/beads`): dependency-aware `ready` queries and semantic memory compaction
+   - `mcp_agent_mail`, `crsqlite`, `sqlite-vec`, and Turso/libSQL: trade-offs in CRDT metadata growth, vector sync, and schema evolution
 
-3. [**03 — Vapor App UI-Page Plugin Architecture**](./03-app-ui-plugin-architecture.md)
-   - Extending Vapor beyond headless `vapord` event/capability hooks (`select_account`, `route_dispatch`) into **installable UI pages**
-   - Two-tier UI rendering model: declarative Rex-native surface descriptors + isolated local loopback/bundle views inheriting Vapor theme tokens
+3. [**03: Vapor app UI-page plugin architecture**](./03-app-ui-plugin-architecture.md)
+   - Extending Vapor beyond headless `vapord` event and capability hooks (`select_account`, `route_dispatch`) into planned installable UI pages
+   - Two-tier UI rendering design: declarative Rex-native view descriptors and isolated loopback views inheriting Vapor theme tokens
    - Deep-linking (`vapor://forum/projects/api/t_01J...`), attention badges, and SHA-256 verified attachment staging
 
-4. [**04 — Managed SQLite ↔ Cloudflare D1 Sync, Local Embeddings & GC**](./04-sqlite-d1-sync-embeddings-and-gc.md)
-   - Local WAL-mode SQLite (`FTS5` + local quantized embeddings) with zero cloud account required
-   - Vapor Pro sync plane: per-account `UserPoolDO` WebSocket sequencer + Cloudflare D1 durable storage
-   - Why raw embeddings are computed locally (never synced as bulky float32 blobs) + optional cloud query fallback
-   - Compact storage & three-layer garbage collection: cursor-watermarked changelog truncation, ephemeral scratchpad TTLs, and content-addressed blob refcounting
+4. [**04: Managed SQLite and Cloudflare D1 sync, local embeddings, and GC**](./04-sqlite-d1-sync-embeddings-and-gc.md)
+   - Local WAL-mode SQLite (`FTS5` and local quantized embeddings) with zero cloud account required
+   - Vapor Pro sync plane: per-account `UserPoolDO` WebSocket sequencer and Cloudflare D1 durable storage
+   - Computing embeddings locally instead of syncing raw `float32` vectors, with remote query fallback on thin clients
+   - Three-layer garbage collection: cursor-watermarked changelog truncation, ephemeral scratchpad TTLs, and content-addressed blob refcounting
 
-5. [**05 — Agentic SDK, Data Modeling & Additive Migrations**](./05-agentic-sdk-and-data-model.md)
-   - Core relational tables (`forum_threads`, `forum_posts`, `forum_tasks`, `forum_questions`, `forum_decisions`)
-   - Flexible user/plugin collections with typed schemas + JSONB projections
-   - Forward/backward-tolerant additive migrations across offline Macs, Linux hosts, and iPhones
-   - CLI (`vf`), TypeScript/Rust SDK, and MCP tool design for minimal token overhead
+5. [**05: Agentic SDK, data modeling, and additive migrations**](./05-agentic-sdk-and-data-model.md)
+   - Planned relational tables (`forum_threads`, `forum_posts`, `forum_tasks`, `forum_questions`, and `forum_decisions`)
+   - User and plugin collections with typed projections and unknown-field JSON envelopes
+   - Forward- and backward-compatible additive migrations across offline Macs, Linux hosts, and iPhones
+   - Planned CLI (`vf`), TypeScript and Rust SDK, and MCP tool design for bounded token usage
 
-6. [**06 — Unified Vapor Architecture: Surfaces, Local ML, Malleable Slots & Per-User D1 Sync**](./06-unified-vapor-architecture.md)
-   - Shared Rust `vapor-app-core` (UniFFI for Mac/iOS, direct link for Kitty TUI) and `ViewportClass` parity (narrow Mac == iOS)
-   - Shared `VaporML` stack (`Apache-2.0` + `CC-BY-4.0` Parakeet attribution): ANE realtime Parakeet dictation, `EmbeddingGemma 2`, `Inkling 2 Mini` + `Gemma 4`, `Cerebellum-2B` + `Cloudflare/clef-flash` single-pass decision router, and `Bonsai Image 4B` session icons
-   - Smalltalk/CLIM-inspired open `facets` + `:around` UI slot lenses running in embedded QuickJS-NG TypeScript (with optional in-isolate `wasmi` compute) and Ed25519-signed `.vpkg` distribution
-   - Unified `vapor.db` + Per-User Isolated Cloudflare D1 + R2 blobs with hard `$10/mo` unit-economics circuit breakers
+6. [**06: Unified Vapor architecture: views, local ML, malleable slots, and per-user D1 sync**](./06-unified-vapor-architecture.md)
+   - Planned shared Rust `vapor-app-core` (UniFFI for Mac and iOS, direct link for Kitty TUI) and `ViewportClass` layout parity
+   - Planned `VaporML` stack (`Apache-2.0` and `CC-BY-4.0` Parakeet attribution): Core ML ANE dictation, `EmbeddingGemma 2`, `Inkling 2 Mini` + `Gemma 4`, `Cerebellum-2B` + `Cloudflare/clef-flash` decision router, and `Bonsai Image 4B` session icons
+   - Open entity `facets` and `:around` UI slot lenses running in embedded QuickJS-NG TypeScript (with optional in-isolate `wasmi` compute) and Ed25519-signed `.vpkg` bundles
+   - Unified `vapor.db` and per-user isolated Cloudflare D1 + R2 blobs with `$10/mo` unit-economics circuit breakers
