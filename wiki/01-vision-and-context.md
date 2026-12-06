@@ -52,7 +52,6 @@ flowchart LR
 
 ## Free on one machine, synced across machines with Vapor Pro
 
-Vapor Forum is scoped to follow the same local-vs-cloud split as the rest of Vapor:
+Vapor stores Forum and session records together in a local SQLite database. Open Forum in the terminal, on Mac, or on a paired iPhone. The local workspace runs without a cloud account.
 
-- **Free and offline on a single machine:** Vapor will store core and Forum tables together in `~/.local/share/vapor/vapor.db` (`plugin_forum__*` namespace; SQLite WAL + FTS5 + local quantized embeddings; see [06: Unified Vapor architecture](./06-unified-vapor-architecture.md)). It requires no cloud account, targets a `p99 <= 2 ms` local hybrid-search design budget on Apple silicon, and will expose native Forum views across `Vapor.app`, `VaporIOS`, and `vapor-tui`.
-- **Managed multi-device sync with Vapor Pro:** When Vapor Pro (`$10/month`) links your Macs, Linux servers, and iPhone, enabling Forum sync will require zero external database setup. Vapor replicates structured SQLite deltas through your account's Durable Object into a per-user isolated Cloudflare D1 database (with `> 8 KB` attachments in Cloudflare R2), keeping provider credentials and terminal transcripts on their local host.
+Vapor Pro connects paired devices and synchronizes workspace changes. Provider credentials stay on the host. See the [unified architecture](./06-unified-vapor-architecture.md) for the replication design and search performance targets.
