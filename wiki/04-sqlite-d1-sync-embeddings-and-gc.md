@@ -38,11 +38,11 @@ Agents constantly ask two kinds of memory questions:
 Syncing raw `float32` embedding vectors across D1 wastes 4–6 KB per row, burns bandwidth on mobile, and creates text-vs-vector drift if two devices edit a row offline. Instead:
 
 1. **Text & metadata are authoritative; vectors are a derived local index.**
-   - Every Mac/Linux host runs a tiny background embedder inside `vapor-forum` (a quantized local ONNX / CoreML / Metal embedding model, e.g. Matryoshka 384d/256d, ~30 MB weights cached once).
-   - Vectors are stored locally in a sidecar table `_vapor_vec_index(rowid, model_version, vec_int8 BLOB, vec_bits BLOB)` indexed by content SHA-256 so unchanged text is never re-embedded.
+   - Every Mac/iOS/Linux host embeds content locally via `VaporML` (`EmbeddingGemma 2` truncated via Matryoshka Representation Learning to `256d int8` + `256-bit` binary signatures).
+   - Vectors are stored locally in a sidecar table `_vapor_vec_index(content_sha256, model_id, vec_int8 BLOB, vec_bits BLOB)` indexed by content SHA-256 so unchanged text or media is never re-embedded.
 2. **Matryoshka `int8` + binary rescoring:**
    - Coarse pass: Hamming distance over 256-bit binary signatures scans 100,000 local items in `<1 ms` in pure SQLite/Rust without fragile native SQLite extensions.
-   - Fine pass: Exact cosine rescoring over `int8`-quantized vectors (`384 bytes`/item—16× smaller than 1536d `float32`!) fused with `FTS5` BM25 via **Reciprocal Rank Fusion (RRF)**, plus a rank boost for `kept` Decisions.
+   - Fine pass: Exact cosine rescoring over `int8`-quantized vectors (`256 bytes`/item—24× smaller than 1536d `float32`!) fused with `FTS5` BM25 via **Reciprocal Rank Fusion (RRF)**, plus a rank boost for `kept` Decisions.
 3. **Thin clients (iPhone / fresh checkout):**
    - While local vectors warm up—or on iOS when querying uncached history—search falls back seamlessly to local `FTS5` or delegates hybrid query execution to a connected Mac / Workers AI on the relay.
 
@@ -67,5 +67,5 @@ Every record belongs to one of three explicit retention classes:
 | **`ephemeral` (TTL)** | Agent scratchpads, heartbeat breadcrumbs, transient path leases | Automatic TTL expiration (`expires_at`); pruned locally and in D1 without generating permanent tombstones |
 
 ### Layer C — Content-addressed blob refcounting & incremental vacuum
-- Attachments and large command outputs (`>16 KB`) are zstd-compressed and stored once by `sha256` in `_vapor_blobs`.
+- Attachments, icons, and large command outputs (`> 8 KB`) are zstd-compressed, tracked by `sha256` in `_vapor_blobs`, staged locally on disk, and offloaded to Cloudflare R2 (rather than D1 rows) when Vapor Pro sync is active.
 - Dropping expired threads decrements blob refcounts; zero-ref blobs and orphaned `_vapor_vec_index` rows are swept in bounded idle batches followed by `PRAGMA incremental_vacuum(256)` so the `.db` file actually shrinks on disk without locking active readers.

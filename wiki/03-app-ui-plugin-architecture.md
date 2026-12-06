@@ -57,7 +57,7 @@ Most agent tools need lists, threads, status pills, filter bars, code/diff block
 
 ### Tier 2: Isolated Loopback View (`mode = "loopback-web"` — macOS desktop)
 
-When a plugin needs bespoke 2D/WebGL visualization (for example, dependency DAG graphs, score rolls, or customflamegraphs):
+When a plugin needs bespoke 2D/WebGL visualization (for example, dependency DAG graphs, score rolls, or custom flamegraphs):
 
 - `vapord` starts the plugin helper on demand and injects a per-session bearer nonce + Vapor's live theme variables (`--paper`, `--dark`, `--ink-light`, `--accent`, `--font-mono`).
 - `Vapor.app` mounts an isolated `WKWebView` with strict CSP (`connect-src 'self' http://127.0.0.1:<port>`; zero access to personal browsing cookies, zero external network unless explicitly declared).

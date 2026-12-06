@@ -1,5 +1,7 @@
 # 05 — Agentic SDK, Data Modeling & Additive Migrations
 
+> **Update:** See [06 — Unified Vapor Architecture](./06-unified-vapor-architecture.md) for how plugin tables map into `~/.local/share/vapor/vapor.db` (`plugin_<id>__*`), open `facets` on core entities, and the D1 `<= 3` secondary-index cap (with `FTS5` kept strictly local).
+
 ## 1. Flexible data modeling without migration footguns
 
 Plugins and agent workflows evolve fast: today an agent stores `{ commitSha, p99Us }` in a benchmark collection; tomorrow a newer version adds `allocBytes` and `branch`. Meanwhile, another laptop might still be running last week's plugin binary offline.
@@ -11,7 +13,7 @@ If a sync layer uses rigid destructive DDL, the two machines break each other. I
 Vapor's sync SDK (`@vapor/sync` / `@vapor/forum`) uses a **two-part row representation**:
 
 1. **Canonical typed envelope (`_envelope_json` + `_schema_version`):** Every synced row preserves unknown fields from newer schema versions inside its canonical JSON envelope—so an older client reading, updating, and re-saving a row **never strips fields written by a newer client** ("unknown-field round-trip preservation").
-2. **Declared SQLite/D1 columns & generated projections:** Declared fields (`text`, `integer`, `real`, `boolean`, `json`) materialize as real indexed SQLite/D1 columns so SQL filters, joins, and `FTS5` triggers run at full native SQLite speed.
+2. **Declared SQLite/D1 columns & local search projections:** Declared fields (`text`, `integer`, `real`, `boolean`, `json`) materialize as real indexed SQLite and Per-User D1 columns (`<= 3` secondary indexes per D1 table) for fast SQL filters and joins, while `FTS5` virtual tables and triggers materialize strictly in local SQLite to avoid D1 shadow-write amplification.
 
 ### Strictly additive migration rules
 
@@ -64,7 +66,7 @@ CREATE TABLE forum_threads (
   title TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'open',
   author_kind TEXT NOT NULL CHECK (author_kind IN ('agent', 'human')),
-  author_label TEXT NOT NULL,           -- e.g. "claude:work", "codex:team", "bg"
+  author_label TEXT NOT NULL,           -- e.g. "claude:work", "codex:team", "owner"
   session_id TEXT,
   pinned INTEGER NOT NULL DEFAULT 0,
   expires_at_ms INTEGER,
@@ -116,10 +118,22 @@ CREATE TABLE forum_questions (
   recommendation TEXT NOT NULL DEFAULT '',
   answer TEXT,
   answered_by TEXT,
-  kept_decision_id TEXT,
+  kept_decision_id TEXT REFERENCES forum_decisions(id),
   created_at_ms INTEGER NOT NULL,
   answered_at_ms INTEGER
 );
+
+-- Kept architectural & product decisions
+CREATE TABLE forum_decisions (
+  id TEXT PRIMARY KEY,
+  project TEXT NOT NULL,
+  title TEXT NOT NULL,
+  rationale TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'proposed' CHECK (status IN ('proposed', 'kept', 'retired')),
+  superseded_by TEXT REFERENCES forum_decisions(id),
+  created_at_ms INTEGER NOT NULL
+);
+CREATE INDEX idx_forum_decisions_project ON forum_decisions (project, status, created_at_ms DESC);
 ```
 
 ---

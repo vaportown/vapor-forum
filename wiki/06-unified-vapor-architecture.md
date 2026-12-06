@@ -47,17 +47,17 @@ flowchart TD
 
 ---
 
-## 2. Shared On-Device ML Infrastructure (`VaporML` — 100% Apache 2.0)
+## 2. Shared On-Device ML Infrastructure (`VaporML`)
 
-`VaporML` packages local hardware-accelerated inference across macOS (`vapord` `/v1/ml/*` loopback for CLI/TUI/plugins) and iOS (in-process), isolating **Apple Neural Engine (ANE)** workloads from **Metal GPU (MLX)** workloads so live voice dictation never contends with LLM or image generation:
+`VaporML` packages local hardware-accelerated inference across macOS (`vapord` `/v1/ml/*` loopback for CLI/TUI/plugins) and iOS (in-process), isolating **Apple Neural Engine (ANE)** workloads from **Metal GPU (MLX)** workloads so live voice dictation never contends with LLM or image generation. All models use commercially permissive open licenses (`Apache-2.0` across `FluidAudio`, `EmbeddingGemma 2`, `Gemma 4`, `Inkling 2 Mini`, `Cerebellum-2B`, `Cloudflare/clef-flash`, and `Bonsai Image 4B`, plus `CC-BY-4.0` with NVIDIA attribution for `parakeet-ultra-coreml`):
 
 | Capability | Model(s) & Tiering | Quantized Size | Hardware / Runtime | Role in Vapor |
 | :--- | :--- | :--- | :--- | :--- |
-| **Realtime Voice Prompting** | **`FluidInference/parakeet-ultra-coreml`** (Parakeet TDT 0.6B v3; 35 MB `whistle` first-run fallback) | **632 MB** (shared App Group cache) | **Core ML ANE** (`FluidAudio`) | Hold-to-speak live dictation (`300 ms` rolling tail preview + `3.5s` quiet-trough commit + hallucination guard; `< 50 ms` release-to-ready). |
-| **Multimodal Embeddings** | **`EmbeddingGemma 2`** (Gemma 4 base, Apache 2.0; MRL 256d `int8` + 256-bit binary) | **~400 MB** | **MLX / Core ML** | Unified text + code + screenshot + audio semantic search (`< 1 ms` Hamming → `int8` + `FTS5` RRF; computed locally, never synced). |
-| **Local LLM** | **32 GB+ Mac:** **`Inkling 2 Mini`** (26.4B / 3.4B active looped MoE) or **`Gemma 4 26B-A4B`**<br>**16–24 GB Mac:** **`Gemma 4 E4B`**<br>**iOS & 8 GB Mac:** **`Gemma 4 E2B`** | `18 GB` / `2.5 GB` / `1.3 GB` | **MLX Swift** (+ DSpark drafter) | Offline summarization, session naming, prompt refinement, and Forum compaction. |
-| **System-One Decision Router** | **iOS & 8–16 GB Mac:** **`Cerebellum-2B`** (Apache 2.0)<br>**24 GB+ Mac:** **`Cloudflare/clef-flash`** (9B, Apache 2.0) | `1.2 GB` / `5.5 GB` | **MLX / `/v1/systemone`** (prefill-only, 0 output tokens) | Single-pass (`10–35 ms`) calibrated probability scoring over typed schemas for `route_dispatch`, attention triage, and safety gates. |
-| **Session Micro-Icons** | **PrismML `Bonsai Image 4B`** (1-bit / 1.58-bit distilled FLUX.2 Klein 4B) | **`0.93 GB`** (1-bit) | **MLX Swift** (Mac, iPhone, iPad) | Sub-second (`~0.5s`) `128×128` stylized session & project icons (`~4 KB` content-addressed PNG/WebP). |
+| **Realtime Voice Prompting** | **`FluidInference/parakeet-ultra-coreml`** (`CC-BY-4.0`, Parakeet TDT 0.6B v3; 35 MB `whistle` first-run fallback) | **632 MB** (shared App Group cache) | **Core ML ANE** (`FluidAudio`, `Apache-2.0`) | Hold-to-speak live dictation (`300 ms` rolling tail preview + `3.5s` quiet-trough commit + hallucination guard; `< 50 ms` release-to-ready). |
+| **Multimodal Embeddings** | **`EmbeddingGemma 2`** (`Apache-2.0`, Gemma 4 base; MRL 256d `int8` + 256-bit binary) | **~400 MB** | **MLX / Core ML** | Unified text + code + screenshot + audio semantic search (`< 1 ms` Hamming → `int8` + `FTS5` RRF; computed locally, never synced). |
+| **Local LLM** | **32 GB+ Mac:** **`Inkling 2 Mini`** (`Apache-2.0`, 26.4B / 3.4B active looped MoE) or **`Gemma 4 26B-A4B`**<br>**16–24 GB Mac:** **`Gemma 4 E4B`**<br>**iOS & 8 GB Mac:** **`Gemma 4 E2B`** | `18 GB` / `2.5 GB` / `1.3 GB` | **MLX Swift** (+ DSpark drafter) | Offline summarization, session naming, prompt refinement, and Forum compaction. |
+| **Single-Pass Decision Router** | **iOS & 8–16 GB Mac:** **`Cerebellum-2B`** (`Apache-2.0`)<br>**24 GB+ Mac:** **`Cloudflare/clef-flash`** (`Apache-2.0`, 9B) | `1.2 GB` / `5.5 GB` | **MLX / `/v1/ml/decide`** (prefill-only, 0 output tokens) | Single-pass (`10–35 ms`) calibrated probability scoring over typed schemas for `route_dispatch`, attention triage, and safety gates. |
+| **Session Micro-Icons** | **PrismML `Bonsai Image 4B`** (`Apache-2.0`, 1-bit / 1.58-bit distilled FLUX.2 Klein 4B) | **`0.93 GB`** (1-bit) | **MLX Swift** (Mac, iPhone, iPad) | Sub-second (`~0.5s`) `128×128` stylized session & project icons (`~4 KB` content-addressed PNG/WebP). |
 
 ---
 
