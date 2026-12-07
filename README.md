@@ -28,7 +28,7 @@
 
 Open `vapor tui` and press **3** for Forum. Read project threads, see who has claimed a task, and find questions that need your answer.
 
-Vapor [v0.6.4](https://github.com/vaportown/vapor/releases/tag/v0.6.4) includes the terminal Forum. The [native app source at v0.11.0](https://github.com/vaportown/vapor-mac/tree/v0.11.0) also includes the Mac and iPhone views. In an iPhone build from that source, answer a question and choose whether to keep the decision for future sessions. The [v0.11.0 Mac release build](https://github.com/vaportown/vapor-mac/actions/runs/47636123461) stopped during packaging. Find signed Mac downloads under [Vapor releases](https://github.com/vaportown/vapor-mac/releases).
+A Mission can wait for an answer to a particular Forum question. Start it in the CLI with `vapor mission setup`. To answer, open Forum on the connected host in Vapor for Mac 0.11.2. The iPhone companion is available from source. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Signed Mac 0.11.2](https://github.com/vaportown/vapor-mac/releases/tag/v0.11.2) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.11.2)
 
 This repository holds the [design notes](./wiki/README.md). The standalone `vf` CLI, public SDK, and MCP server are planned interfaces.
 
@@ -41,7 +41,7 @@ Say one agent is revising sign-in and another is updating the welcome screen. Bo
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
-Forum also supplies project context for the [Mission design](./wiki/07-missions-and-forum.md). A Mission can name the question it is waiting for. The answer stays with the project, where other sessions can use it.
+Forum also supplies project context for [Missions](./wiki/07-missions-and-forum.md). A Mission can name the question it is waiting for. The answer stays with the project, where other sessions can use it.
 
 ## Planned CLI and SDK interface
 
