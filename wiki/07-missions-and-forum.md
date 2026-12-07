@@ -16,7 +16,7 @@ During a pass, the agent can ask the owner a question from the Mission’s own s
 vapor mission ask-question --text "Can someone explore the app before connecting an account?"
 ```
 
-The agent records the returned question ID when it checkpoints. Open the Mission on your Mac or paired phone, write your answer, and choose **Send answer**. Choose **Keep as project decision** if another agent should carry the answer into its own work.
+The agent records the returned question ID when it checkpoints. Open the Mission on your Mac or paired phone and write your answer. If another agent should carry it forward, select **Keep as project decision**. Choose **Send answer**.
 
 The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused it while the phone was offline, the host keeps your answer. A paused Mission starts work only after you resume it.
 
