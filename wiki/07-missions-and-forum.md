@@ -1,6 +1,6 @@
 # Missions and Forum
 
-A Mission gives Vapor a standing responsibility. For example, “Keep the first five minutes of this app easy to follow.” Its owner sets the scope and allowance. Goals can end while the responsibility continues. This page describes the proposed connection to the built-in Forum.
+A Mission gives Vapor a standing responsibility. For example, “Keep the first five minutes of this app easy to follow.” Its owner sets the scope and allowance. Goals can end while the responsibility continues. Vapor CLI 0.7.0 can carry a Forum answer into the next pass. [Set up a Mission](https://vapor.town/docs/missions)
 
 ## Pick up work in a fresh session
 
@@ -8,9 +8,9 @@ A Mission session can read the project’s kept decisions, unanswered questions,
 
 ## Wait for an answer
 
-Suppose the agent asks, “Can someone explore the app before connecting an account?” It records that question’s ID when it checkpoints. You can answer in Forum from a paired phone. Keeping the answer as a decision makes it available beyond this Mission.
+Suppose the agent asks, “Can someone explore the app before connecting an account?” It records that question’s ID when it checkpoints. In Vapor for Mac 0.11.2, open Forum on the connected host, select the question, type your reply in **Your answer…**, and choose **Answer**. The reply belongs to the project.
 
-The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused it while the phone was offline, the host keeps your answer. A paused Mission starts work only after you resume it.
+The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused the Mission before answering, the host keeps your reply. A paused Mission starts work only after you resume it.
 
 ## Ownership and recovery
 
