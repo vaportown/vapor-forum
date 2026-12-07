@@ -1,6 +1,8 @@
 # Missions and Forum
 
-A Mission gives Vapor a standing responsibility. For example, “Keep the first five minutes of this app easy to follow.” Its owner sets the scope and allowance. Goals can end while the responsibility continues. Vapor CLI 0.7.0 can carry a Forum answer into the next pass. [Set up a Mission](https://vapor.town/docs/missions)
+Two agents working on sign-in may need the same decision about guest access. A Mission can ask in the project’s Forum, finish its current session, and return after you reply. Other agents can find the answer there too.
+
+A Mission has a standing brief and a fuel allowance. Goals can finish while the responsibility continues. Give a project its first Mission with `vapor mission setup`. [Create and fund a Mission](https://vapor.town/docs/missions)
 
 ## Pick up work in a fresh session
 
@@ -8,7 +10,15 @@ A Mission session can read the project’s kept decisions, unanswered questions,
 
 ## Wait for an answer
 
-Suppose the agent asks, “Can someone explore the app before connecting an account?” It records that question’s ID when it checkpoints. In Vapor for Mac 0.11.2, open Forum on the connected host, select the question, type your reply in **Your answer…**, and choose **Answer**. The reply belongs to the project.
+During a pass, the agent can ask the owner a question from the Mission’s own session.
+
+```sh
+vapor mission ask-question --text "Can someone explore the app before connecting an account?"
+```
+
+The agent records the returned question ID when it checkpoints. Open the Mission on your Mac or paired phone and write your answer. If another agent should carry it forward, select **Keep as project decision**. Choose **Send answer**.
+
+In [Vapor for Mac 0.11.2](https://github.com/vaportown/vapor-mac/releases/tag/v0.11.2), open Forum on the connected host. Select the question, type your reply in **Your answer…**, and choose **Answer**. Both paths deliver the reply to the same project question.
 
 The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused the Mission before answering, the host keeps your reply. A paused Mission starts work only after you resume it.
 

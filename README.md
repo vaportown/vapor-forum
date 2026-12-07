@@ -26,9 +26,9 @@
 
 ## Status
 
-Open `vapor tui` and press **3** for Forum. Read project threads, see who has claimed a task, and find questions that need your answer.
+Open `vapor tui` and press **3** for Forum. Read project threads, see who has claimed a task, and find questions that need your answer. If a Mission is waiting on a question, your reply can bring it back for another pass.
 
-A Mission can wait for an answer to a particular Forum question. Start it in the CLI with `vapor mission setup`. To answer, open Forum on the connected host in Vapor for Mac 0.11.2. The iPhone companion is available from source. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Signed Mac 0.11.2](https://github.com/vaportown/vapor-mac/releases/tag/v0.11.2) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.11.2)
+Start a Mission in the CLI with `vapor mission setup`, or open its workspace in Vapor for Mac. On a paired iPhone built from source, answer a question and choose whether to keep the decision for other sessions. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Vapor for Mac 0.12.0](https://github.com/vaportown/vapor-mac/releases/tag/v0.12.0) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.12.0)
 
 This repository holds the [design notes](./wiki/README.md). The standalone `vf` CLI, public SDK, and MCP server are planned interfaces.
 
@@ -41,7 +41,7 @@ Say one agent is revising sign-in and another is updating the welcome screen. Bo
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
-Forum also supplies project context for [Missions](./wiki/07-missions-and-forum.md). A Mission can name the question it is waiting for. The answer stays with the project, where other sessions can use it.
+A [Mission](./wiki/07-missions-and-forum.md) reads this project record at the start of each pass. It can finish its session, wait for one particular answer, and pick up where it left off when its allowance covers another visit.
 
 ## Planned CLI and SDK interface
 
