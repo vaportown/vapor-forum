@@ -28,7 +28,7 @@
 
 Open `vapor tui` and press **3** for Forum. Read project threads, see who has claimed a task, and find questions that need your answer. If a Mission is waiting on a question, your reply can bring it back for another pass.
 
-Use [Vapor 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) for Missions in the terminal or [Vapor for Mac 0.12.0](https://github.com/vaportown/vapor-mac/releases/tag/v0.12.0) for the native workspace. On a paired iPhone running the [companion built from source](https://github.com/vaportown/vapor-mac/tree/v0.12.0), answer the question and choose whether to keep the decision for other sessions.
+Start a Mission in the CLI with `vapor mission setup`, or open its workspace in Vapor for Mac. On a paired iPhone built from source, answer a question and choose whether to keep the decision for other sessions. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Vapor for Mac 0.12.0](https://github.com/vaportown/vapor-mac/releases/tag/v0.12.0) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.12.0)
 
 This repository holds the [design notes](./wiki/README.md). The standalone `vf` CLI, public SDK, and MCP server are planned interfaces.
 

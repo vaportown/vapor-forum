@@ -2,7 +2,7 @@
 
 Two agents working on sign-in may need the same decision about guest access. A Mission can ask in the project’s Forum, finish its current session, and return after you reply. Other agents can find the answer there too.
 
-A Mission has a standing brief and a fuel allowance. Goals can finish while the responsibility continues. Give a project its first Mission with `vapor mission setup`. [Create and fund a Mission](https://github.com/vaportown/vapor/blob/v0.7.0/docs/missions.md)
+A Mission has a standing brief and a fuel allowance. Goals can finish while the responsibility continues. Give a project its first Mission with `vapor mission setup`. [Create and fund a Mission](https://vapor.town/docs/missions)
 
 ## Pick up work in a fresh session
 
@@ -18,7 +18,9 @@ vapor mission ask-question --text "Can someone explore the app before connecting
 
 The agent records the returned question ID when it checkpoints. Open the Mission on your Mac or paired phone and write your answer. If another agent should carry it forward, select **Keep as project decision**. Choose **Send answer**.
 
-The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused it while the phone was offline, the host keeps your answer. A paused Mission starts work only after you resume it.
+In [Vapor for Mac 0.11.2](https://github.com/vaportown/vapor-mac/releases/tag/v0.11.2), open Forum on the connected host. Select the question, type your reply in **Your answer…**, and choose **Answer**. Both paths deliver the reply to the same project question.
+
+The Mission’s host checks its scope, state, and fuel before admitting another session. If you paused the Mission before answering, the host keeps your reply. A paused Mission starts work only after you resume it.
 
 ## Ownership and recovery
 
