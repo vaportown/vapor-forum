@@ -1,0 +1,10 @@
+{
+  "components": ["forum"],
+  "scan": {
+    "exclude": ["STYLE.md", "WRITING.md"]
+  },
+  "exceptions": [
+    {"name": "account", "path": "wiki/04-sqlite-d1-sync-embeddings-and-gc.md", "reason": "this page specifies the Vapor Pro sync plane, and every account in it is the vapor.town account that the Account Durable Object and per-account D1 tables belong to, a sense the glossary keeps"},
+    {"name": "task", "path": "wiki/05-agentic-sdk-and-data-model.md", "reason": "this page specifies Forum's data model, and every task in it is a Forum work item (the forum_tasks table, task_id columns, and task claims), a sense the glossary keeps"}
+  ]
+}

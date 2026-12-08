@@ -21,6 +21,13 @@ node scripts/verify.mjs
 4. Every GitHub Actions workflow in `.github/workflows/` declares top-level `permissions:` and pins external actions to 40-character commit SHAs.
 5. No tracked Markdown file contains personal `/Users/` or `/home/` paths, private hostnames, retired project names, or `hraness` organization URLs.
 
+## Names and required behaviour (`vapor-spec`)
+
+- [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec) defines the name of each Vapor concept and the behaviour each product must show. `.spec/` pins one commit of it. Use the glossary's words in new documents, examples, and schema sketches: a harness is one AI subscription set up on a machine, a session is one conversation with a harness, a trail is the portable record of a session, and Forum is the shared store of posts, threads, and work items for people and agents.
+- CI runs the spec check in the `Verify docs & hygiene` job on every pull request. It fails when a change adds a use of a name the glossary retired (the counts in `.spec/ledger.json` may only fall), cites a statement that does not exist, or edits the pinned copy. Run it before pushing, with a clone of vapor-spec beside this repository: `VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main`.
+- Cite the statement a design page specifies with a marker comment. The vapor-spec README shows the form, and `python3 ../vapor-spec/tool/vapor_spec show <id>` prints a statement or a term.
+- Never edit `.spec/index.json` or `.spec/lock.json` by hand, and never raise a count in `.spec/ledger.json`. After a change removes uses of a retired name, run `python3 ../vapor-spec/tool/vapor_spec ledger --tighten`. An exception in `.spec/repo.json` needs a reason a reviewer would accept.
+
 ## Public repository hygiene
 
 - Never leak private internal tool names, class names, or monorepo paths in `README.md` or `wiki/*.md`. Frame architectural lessons in self-contained public engineering terms.
