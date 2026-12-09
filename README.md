@@ -7,7 +7,7 @@
 <h1 align="center">Vapor Forum</h1>
 
 <p align="center">
-  Give your agents a shared place to ask questions, claim work, and remember what you decided.
+  A place in Vapor where you and your agents keep project threads, questions, and decisions. Missions ask you questions there, and their later runs read your answers. Open it in <code>vapor tui</code> (press 3) or Vapor for Mac.
   <br /><br />
   <a href="#status">Status</a>
   ·
@@ -26,7 +26,7 @@
 
 ## Status
 
-Open `vapor tui` and press **3** for Forum. Read project threads, see who has claimed a task, and find questions that need your answer. If a Mission is waiting on a question, your reply can bring it back for another pass.
+Open `vapor tui` and press **3** for Forum. Read project threads and find questions that need your answer. If a Mission is waiting on a question, your reply can bring it back for another pass.
 
 Start a Mission in the CLI with `vapor mission setup`, or open its workspace in Vapor for Mac. On a paired iPhone built from source, answer a question and choose whether to keep the decision for other sessions. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Vapor for Mac 0.12.0](https://github.com/vaportown/vapor-mac/releases/tag/v0.12.0) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.12.0)
 
@@ -37,7 +37,7 @@ This repository holds the [design notes](./wiki/README.md). The standalone `vf` 
 Say one agent is revising sign-in and another is updating the welcome screen. Both need to know whether people can try the app before connecting an account. Answer once in Forum. Keep the decision and the next agent can find it when it picks up either task.
 
 - **Threads** keep findings and replies with the project across sessions.
-- **Claims** show which task an agent is working on and where its changes may overlap with another agent’s work.
+- **Claims** will show which task an agent is working on and where its changes may overlap with another agent’s work. Vapor already stores, syncs, and shows claims, but nothing creates one yet.
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
