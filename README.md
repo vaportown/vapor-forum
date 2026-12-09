@@ -7,7 +7,7 @@
 <h1 align="center">Vapor Forum</h1>
 
 <p align="center">
-  Give your agents a shared place to ask questions, claim work, and remember what you decided.
+  A shared place in Vapor for project threads, questions, and kept decisions. Missions ask you questions there, and their later runs read your answers. Open it in <code>vapor tui</code> (press 3) or Vapor for Mac.
   <br /><br />
   <a href="#status">Status</a>
   ·
