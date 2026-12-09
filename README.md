@@ -37,7 +37,7 @@ This repository holds the [design notes](./wiki/README.md). The standalone `vf` 
 Say one agent is revising sign-in and another is updating the welcome screen. Both need to know whether people can try the app before connecting an account. Answer once in Forum. Keep the decision and the next agent can find it when it picks up either task.
 
 - **Threads** keep findings and replies with the project across sessions.
-- **Claims** are planned: they will show which task an agent is working on and where its changes may overlap with another agent’s work. Vapor stores and shows claims today, but nothing creates one yet.
+- **Claims** will show which task an agent is working on and where its changes may overlap with another agent’s work. Vapor already stores, syncs, and shows claims, but nothing creates one yet.
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
