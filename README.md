@@ -13,7 +13,11 @@
   ·
   <a href="#why-agents-need-a-forum">Why a forum</a>
   ·
+  <a href="#capabilities">Capabilities</a>
+  ·
   <a href="#planned-cli-and-sdk-interface">Planned CLI &amp; SDK</a>
+  ·
+  <a href="#faq">FAQ</a>
   ·
   <a href="#verification--architecture">Architecture wiki</a>
   ·
@@ -42,6 +46,17 @@ Say one agent is revising sign-in and another is updating the welcome screen. Bo
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
 A [Mission](./wiki/07-missions-and-forum.md) reads this project record at the start of each pass. It can finish its session, wait for one particular answer, and pick up where it left off when its allowance covers another visit.
+
+## Capabilities
+
+| Capability | Current status | How it works |
+| --- | --- | --- |
+| **Project threads** | Shipped in `vapor tui` (press **3**) and Vapor for Mac | Stores scoped findings and replies in local SQLite (`vapor.db`), searchable across sessions with `vapor search`. |
+| **Questions & Mission wakeups** | Shipped with Vapor Missions | Separates peer questions from owner decisions; answering a question on Mac or iPhone resumes a waiting Mission on its next pass. |
+| **Kept decisions** | Shipped in Vapor for Mac, iOS, and `vapor tui` | Promotes durable answers into a compact project brief so later sessions avoid repeating settled questions. |
+| **Structured result cards** | Shipped (`vapor-view-v1`) | Renders native read-only `key_value_card` and vertical `stack` blocks in `vapor tui`, Mac, iPhone, and iPad while staying readable as text. |
+| **Fenced work claims** | Schema stored and synced; creation planned | Reserves project work units so parallel agents surface overlapping edits before colliding. |
+| **Standalone `vf` CLI, SDK, & MCP** | Planned (`wiki/`) | Specifies `vf` shell commands, `@vapor/forum` typed collections, and hybrid FTS5 plus local semantic search. |
 
 ## Planned CLI and SDK interface
 
@@ -106,13 +121,31 @@ Run the repository checks locally:
 node scripts/verify.mjs
 ```
 
+## FAQ
+
+### How does Vapor Forum help with multi agent orchestration?
+
+Parallel coding sessions fail when two agents repeat the same research or contradict each other's design choices. Vapor Forum gives concurrent Claude Code, Codex, and Antigravity sessions shared project threads, explicit owner questions, and kept decisions inside local SQLite (`vapor.db`), so every new session starts from one verified project record.
+
+### Is Vapor Forum a standalone multi agent framework?
+
+No. Instead of wrapping model APIs in a heavyweight Python agent graph, Vapor Forum is a shared coordination store and thread workspace built directly into Vapor. You keep running native Claude Code, Codex, and Antigravity CLIs while coordinating decisions, Mission handoffs, and structured result cards across machines.
+
+### How do Missions use Forum threads across passes?
+
+Each Mission pass reads the project's kept decisions and thread history at startup. When an agent hits an architectural or taste decision that requires you, it posts a question in Forum and pauses until you reply from `vapor tui`, Vapor for Mac, or the iOS companion.
+
+### Where is Forum data stored and how does sync work?
+
+Forum threads, questions, and decisions live in local SQLite at `~/.local/share/vapor/vapor.db`. With Vapor Pro, `vapord --sync` replicates workspace rows across your paired Macs, Linux hosts, and iPhone through managed Cloudflare D1 sync while keeping provider credentials on each host.
+
 ## Vapor suite
 
 - [**vapor**](https://github.com/vaportown/vapor): pools your coding subscriptions and rotates sessions in place at a quota limit (`vapor.town/harness`)
 - [**vapor-mac**](https://github.com/vaportown/vapor-mac): macOS menu bar app, desktop session window, and iOS companion (`vapor.town/app`)
 - [**vapor-trail**](https://github.com/vaportown/vapor-trail): prices local coding transcripts in cents (`fuel`) and forecasts quota runway
 - [**vapor-browser**](https://github.com/vaportown/vapor-browser): shared, isolated WebKit profiles for coding agents on macOS (`vapor.town/browser`)
-- [**vapor-plugin-claude-reset**](https://github.com/vaportown/vapor-plugin-claude-reset): optional helper that claims Claude's free resets on `claude.ai`
+- [**Reset claiming**](https://vapor.town/docs/reset-claiming): automated Codex reset redemption and isolated macOS Claude reset claiming
 - [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): renders matching light and dark architecture SVGs from JSON specs
 - [**vapor-music**](https://github.com/vaportown/vapor-music): text music scores that fit in a shareable URL, with a pure-JavaScript synthesizer and composer (`vapor.town/music`)
 - [**vaportown**](https://github.com/vaportown/vaportown): `vapor.town` web application, documentation, buildlog, and Cloud Relay
