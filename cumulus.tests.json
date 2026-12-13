@@ -839,7 +839,9 @@
       "path": "AGENTS.md",
       "before": "Run these commands from the Forum repository.",
       "after": "Use the Forum checkout for these commands.",
-      "expect": []
+      "expect": [
+        "review.commands"
+      ]
     },
     "wiki.proposal": {
       "kind": "document",
@@ -863,6 +865,83 @@
       "before": "]]}\n```\n````",
       "after": "]]}\n```\nMore text\n````",
       "expect": ["forum.cards"]
+    },
+    "review.vapor": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--since origin/main --selectors --repo vapor=../vapor",
+      "after": "--since origin/main --selectors --repo vendor=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.mac": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--summary --repo vapor=../vapor --repo mac=../vapor-mac",
+      "after": "--summary --repo vapor=../vapor --repo mac=../vapor",
+      "expect": ["review.commands"]
+    },
+    "review.local": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--since origin/main --selectors",
+      "after": "--since origin/main --changes-only --selectors",
+      "expect": ["review.commands"]
+    },
+    "review.candidates": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--uncovered",
+      "after": "--unknown",
+      "expect": ["review.commands"]
+    },
+    "review.test": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "\ncumulus test ",
+      "after": "\ncumulus train ",
+      "expect": ["review.commands"]
+    },
+    "review.check": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "\ncumulus check ",
+      "after": "\ncumulus test ",
+      "expect": ["review.commands"]
+    },
+    "review.release": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "--changes-only --selectors",
+      "after": "--selectors",
+      "expect": ["review.commands"]
+    },
+    "review.heading": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "## Review Forum documentation",
+      "after": "## Review Forum documentation locally",
+      "expect": []
+    },
+    "review.ci-binding": {
+      "path": ".github/workflows/ci.yml",
+      "before": "path: .sources/vapor",
+      "after": "path: .sources/vapor-source",
+      "expect": ["review.commands"],
+      "expectBroken": []
+    },
+    "review.ci-check": {
+      "path": ".github/workflows/ci.yml",
+      "before": "run: cumulus check --require-reviews --summary --repo vapor=.sources/vapor --repo mac=.sources/mac",
+      "after": "run: cumulus check --summary --repo vapor=.sources/vapor --repo mac=.sources/mac",
+      "expect": ["review.commands"],
+      "expectBroken": ["review.commands"]
+    },
+    "review.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "name: CI\n",
+      "after": "name: Verify\n",
+      "expect": [],
+      "expectBroken": []
     }
   }
 }
