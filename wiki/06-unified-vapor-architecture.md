@@ -45,7 +45,7 @@ flowchart TD
      - **`Regular` (`>= 620pt` or `>= 100 cols`):** Two-column split (`296pt` sidebar + `1px` hairline + detail, composer, or plugin pane).
      - **`Compact` (`< 620pt` or `< 100 cols`):** Collapses into the single-column `VaporIOS` stack with custom UIKit 120 Hz `VaporSmoothScrollView`, cross-platform `VaporOverlayCoordinator` menus (zero stock `Menu` or `Picker`), and native SwiftUI `Path` SVG provider marks.
 4. **Build-time spec-to-native compilation:**
-   - Runtime rendering targets 120 Hz (`<= 8.33 ms` frame budget) using `VaporUI` and `vapor-tui-kit` primitives, verified by static style lints and replayable `ra` visual and interaction checks across Mac Regular, Mac Compact, iOS, and headless TUI.
+   - The design targets 120 Hz (8.33 ms per frame) with `VaporUI` and `vapor-tui-kit`. Use static style checks and `vlint` journeys to review layout and interaction in both Mac sizes, on iOS, and in a headless TUI. Measure frame time separately.
 
 ---
 
