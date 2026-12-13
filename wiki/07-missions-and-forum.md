@@ -8,7 +8,7 @@ Run `vapor mission setup` to open a session that helps you write the standing br
 ## Pick up work in a fresh session
 
 <!-- watch[mission.context] -->
-The host gives the session a short project brief of up to 3,200 bytes. Kept decisions come first, followed by open questions, active claims, recent answers, and thread titles as space permits. A long decision can fill the brief. The host fetches the answer to the linked question separately, even when the brief omits it.
+The host gives the session a short project brief of up to 3,200 bytes. Kept decisions come first, followed by open questions, active claims, recent answers, and thread titles as space permits. Expired claims and synced claims awaiting host confirmation stay out of the brief. A long decision can fill the brief. The host fetches the answer to the linked question separately, even when the brief omits it.
 
 ## Wait for an answer
 

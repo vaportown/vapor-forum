@@ -22,12 +22,50 @@
       "after": "self.forum_cursors.clear();",
       "expect": ["forum.navigation"]
     },
+    "navigation.paging": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/workspace.rs",
+      "before": "self.reading.set(true);",
+      "after": "self.reading.set(false);",
+      "expect": ["forum.navigation"],
+      "expectBroken": ["forum.navigation"]
+    },
+    "navigation.confirm": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "KeyIntent::Confirm\n                    if self.workspace == WorkspaceTab::Forum",
+      "after": "KeyIntent::SelectNext\n                    if self.workspace == WorkspaceTab::Forum",
+      "expect": ["forum.navigation"],
+      "expectBroken": ["forum.navigation"]
+    },
+    "navigation.mission-tab": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "WorkspaceTab::Missions => Some(TuiAction::LoadMissions),",
+      "after": "WorkspaceTab::Missions => None,",
+      "expect": []
+    },
     "navigation.keys": {
       "repository": "vapor",
       "path": "crates/vapor-app-core/src/workspace_keys.rs",
       "before": "\"Esc\" | \"Escape\" => KeyIntent::Dismiss,",
       "after": "\"Esc\" | \"Escape\" => KeyIntent::Noop,",
       "expect": ["forum.navigation"]
+    },
+    "navigation.generated": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workspace_keys.rs",
+      "before": "\"3\" => KeyIntent::SwitchTab(WorkspaceTab::Forum),\n        \"4\" => KeyIntent::SwitchTab(WorkspaceTab::Plugins),\n        \"5\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        \"Tab\"",
+      "after": "\"3\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        \"4\" => KeyIntent::SwitchTab(WorkspaceTab::Plugins),\n        \"5\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        \"Tab\"",
+      "expect": ["forum.navigation"],
+      "expectBroken": []
+    },
+    "navigation.meta": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workspace_keys.rs",
+      "before": "\"3\" => KeyIntent::SwitchTab(WorkspaceTab::Forum),\n        \"4\" => KeyIntent::SwitchTab(WorkspaceTab::Plugins),\n        \"5\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        _ => KeyIntent::Noop,",
+      "after": "\"3\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        \"4\" => KeyIntent::SwitchTab(WorkspaceTab::Plugins),\n        \"5\" => KeyIntent::SwitchTab(WorkspaceTab::Missions),\n        _ => KeyIntent::Noop,",
+      "expect": []
     },
     "navigation.shortcut": {
       "repository": "vapor",
@@ -118,9 +156,244 @@
     "work.status": {
       "repository": "vapor",
       "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
-      "before": "t.status === \"claimed\" || t.status === \"in_progress\"",
-      "after": "t.status === \"claimed\" || t.status === \"in_progress\" || t.status === \"running\"",
-      "expect": ["forum.work"]
+      "before": "t.status === \"claimed\" || t.status === \"in_progress\" || t.status === \"running\"",
+      "after": "t.status === \"claimed\" || t.status === \"in_progress\"",
+      "expect": ["forum.work"],
+      "expectBroken": ["forum.work"]
+    },
+    "work.expired": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "t.status === \"expired\"",
+      "after": "t.status === \"done\"",
+      "expect": ["forum.work"],
+      "expectBroken": ["forum.work"]
+    },
+    "work.unconfirmed": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "t.status === \"unconfirmed\"",
+      "after": "t.status === \"claimed\"",
+      "expect": ["forum.work"],
+      "expectBroken": ["forum.work"]
+    },
+    "work.synced": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "items: unconfirmed.map",
+      "after": "items: expired.map",
+      "expect": ["forum.work"],
+      "expectBroken": []
+    },
+    "work.deadline": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims.rs",
+      "before": "'$.expires_at_secs') > ?1",
+      "after": "'$.expires_at_secs') >= ?1",
+      "expect": ["forum.work", "mission.context"],
+      "expectBroken": ["forum.work", "mission.context"]
+    },
+    "work.replica": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "if timed { \"unconfirmed\" }",
+      "after": "if timed { \"claimed\" }",
+      "expect": ["forum.work", "mission.context"],
+      "expectBroken": ["forum.work", "mission.context"]
+    },
+    "work.remote": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "timed_claim = projected || local_scheme == Some(true);",
+      "after": "timed_claim = false;",
+      "expect": ["forum.work", "mission.context"],
+      "expectBroken": ["forum.work", "mission.context"]
+    },
+    "work.overlap": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "WHERE {ACTIVE_AT} AND t.project=?2 AND t.id!=?3",
+      "after": "WHERE {ACTIVE_AT} AND t.id!=?3",
+      "expect": ["forum.work"],
+      "expectBroken": []
+    },
+    "work.questions": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "title: \"Open Questions\",",
+      "after": "title: \"Questions\",",
+      "expect": []
+    },
+    "timed.input": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if cmd == \"forum-claim\" && tail == [\"--json-stdin\"]",
+      "after": "if cmd == \"forum-claim\" && tail == [\"--input\"]",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.lookup": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "(\"forum-claim-show\", [project, work_item_id])",
+      "after": "(\"forum-read\", [project, work_item_id])",
+      "expect": ["forum.timed"],
+      "expectBroken": ["forum.timed"]
+    },
+    "timed.fence": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "|t| t.fence) != command.expected_fence",
+      "after": "|t| t.fence) < command.expected_fence",
+      "expect": ["forum.timed"],
+      "expectBroken": ["forum.timed"]
+    },
+    "timed.wire": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/forum_claim.rs",
+      "before": "pub expected_fence: i64,",
+      "after": "pub revision: i64,",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.receipt": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/forum_claim.rs",
+      "before": "pub committed_at_secs: u64,",
+      "after": "pub recorded_at_secs: u64,",
+      "expect": []
+    },
+    "timed.host": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "authority(id) != Some(device)",
+      "after": "authority(id).is_none()",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.pass": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission_checkpoint.rs",
+      "before": ".map(|id| {",
+      "after": ".filter(|_| false).map(|id| {",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.local": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission_checkpoint.rs",
+      "before": "let home = crate::client::local_person_home(\"Forum claims\")?;",
+      "after": "let home = std::path::PathBuf::new();",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.endpoint": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "v.trim_end_matches('/') != DEFAULT_DAEMON_URL",
+      "after": "v.trim_end_matches('/').is_empty()",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.session": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "        \"VAPOR_SESSION_ID\",",
+      "after": "        \"VAPOR_CLI_ID\",",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.read": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/forum_claims.rs",
+      "before": ".route(\"/v1/forum/claims/read\", post(person_read))",
+      "after": ".route(\"/v1/forum/claims/read\", post(person))",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.read-pass": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/missions.rs",
+      "before": "crate::forum_claims::read(state, Some(id), body.lookup)",
+      "after": "crate::forum_claims::read(state, None, body.lookup)",
+      "expect": ["forum.timed"],
+      "expectBroken": ["forum.timed"]
+    },
+    "timed.writer": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/forum_claims.rs",
+      "before": "store.mission_forum_claim(&state.host_id().0, id, &command, DaemonState::now_secs)",
+      "after": "store.person_forum_claim(&state.host_id().0, &command, DaemonState::now_secs)",
+      "expect": ["forum.timed"],
+      "expectBroken": ["forum.timed"]
+    },
+    "timed.project": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "AND m.project=?3 AND json_extract(r.admission,",
+      "after": "AND m.project!=?3 AND json_extract(r.admission,",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.actor": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "require_pass(db, host, run, &command.project)",
+      "after": "Ok(())",
+      "expect": ["forum.timed"],
+      "expectBroken": ["forum.timed"]
+    },
+    "timed.retry": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "if row.get_string(0) != hash {",
+      "after": "if row.get_string(0) == hash {",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.saved": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "INSERT INTO _vapor_forum_claim_receipts(actor,",
+      "after": "INSERT INTO another_table(actor,",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.storage": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "write_claim(db, &stamp,",
+      "after": "write_legacy_claim(db, &stamp,",
+      "expect": ["forum.timed"],
+      "expectBroken": []
+    },
+    "timed.other": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "pub const CLOUD_TOKEN_ENV: &str = \"VAPOR_CLOUD_TOKEN\";",
+      "after": "pub const CLOUD_TOKEN_ENV: &str = \"VAPOR_OTHER\";",
+      "expect": []
+    },
+    "timed.other-clock": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims/deadlines.rs",
+      "before": "return Err(\"Invalid Forum claim clock\".into());",
+      "after": "return Err(\"Invalid sample time\".into());",
+      "expect": []
+    },
+    "timed.other-method": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/missions.rs",
+      "before": "post(capacity::lease)",
+      "after": "post(capacity::other)",
+      "expect": []
+    },
+    "timed.checkpoint": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if cmd == \"checkpoint\" && tail == [\"--json-stdin\"]",
+      "after": "if cmd == \"checkpoint\" && tail == [\"--input\"]",
+      "expect": []
     },
     "storage.path": {
       "repository": "vapor",
@@ -188,7 +461,7 @@
     "context.count": {
       "repository": "vapor",
       "path": "crates/vapor-store/src/forum_prime.rs",
-      "before": "let kept = count(\"decisions\", \"status='kept'\")?;",
+      "before": "let kept = count(\"plugin_forum__decisions\", \"status='kept'\")?;",
       "after": "let kept = 0;",
       "expect": []
     },
@@ -251,9 +524,40 @@
     "card.terminal-fallback": {
       "repository": "vapor",
       "path": "crates/vapor-tui/src/forum_thread.rs",
-      "before": "source: crate::forum_panel::clean(&post.body, true),",
-      "after": "source: String::new(),",
+      "before": "crate::forum_panel::clean(&post.body, true)",
+      "after": "String::new()",
       "expect": ["forum.cards"]
+    },
+    "card.terminal-source": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/forum_thread.rs",
+      "before": "crate::document::source_text(&post.body)",
+      "after": "String::new()",
+      "expect": ["forum.cards"],
+      "expectBroken": []
+    },
+    "card.terminal-key": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "KeyIntent::CyclePane\n                    if self.workspace == WorkspaceTab::Forum",
+      "after": "KeyIntent::Confirm\n                    if self.workspace == WorkspaceTab::Forum",
+      "expect": ["forum.cards"],
+      "expectBroken": ["forum.cards"]
+    },
+    "card.terminal-reading": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/forum_thread.rs",
+      "before": "self.has_panels || self.has_markdown",
+      "after": "self.has_markdown",
+      "expect": ["forum.cards"],
+      "expectBroken": ["forum.cards"]
+    },
+    "card.mission-key": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "KeyIntent::CyclePane\n                    if self.workspace == WorkspaceTab::Missions",
+      "after": "KeyIntent::Confirm\n                    if self.workspace == WorkspaceTab::Missions",
+      "expect": []
     },
     "card.native": {
       "repository": "mac",
@@ -373,11 +677,32 @@
     "guide.claim-status": {
       "kind": "document",
       "path": "README.md",
-      "before": "also treats `running` as held",
-      "after": "ignores `running`",
+      "before": "and `running` items together",
+      "after": "and `expired` items together",
       "expect": [
         "forum.work"
       ]
+    },
+    "guide.claim-read": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "forum-claim-show <project> <work-item-id>",
+      "after": "forum-read <project> <work-item-id>",
+      "expect": ["forum.timed"]
+    },
+    "guide.claim-retry": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "same request ID and body",
+      "after": "a new request ID and body",
+      "expect": ["forum.timed"]
+    },
+    "guide.claim-context": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "default local daemon",
+      "after": "any available daemon",
+      "expect": ["forum.timed"]
     },
     "guide.card-example": {
       "kind": "document",
@@ -467,6 +792,13 @@
       "expect": [
         "mission.context"
       ]
+    },
+    "mission.claims": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "stay out of the brief",
+      "after": "come first in the brief",
+      "expect": ["mission.context"]
     },
     "mission.button": {
       "kind": "document",

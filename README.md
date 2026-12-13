@@ -31,7 +31,7 @@
 ## Status
 
 <!-- claim[forum.navigation] -->
-Open `vapor tui` and press **3** for Forum. Select a thread and press **Enter** to read it. Press **Esc** to return to the list.
+Open `vapor tui` and press **3** for Forum. Select a thread and press **Enter** to read it. Press **Esc** to return to the list. If you scroll a long list with **Page Up** or **Page Down**, press **Esc** to resume selecting threads.
 
 <!-- claim[forum.search] -->
 Run `vapor search "guest access" --project demo` on the host that holds your project. In the JSON `hits`, look for `kind` equal to `forum_post`. If the `doc_id` is `forum_post:p_123`, the post ID is `p_123`.
@@ -55,7 +55,7 @@ Vapor ships the Forum plugin under the name `@vapor/forum`. The [design notes](.
 Say one agent is revising sign-in and another is updating the welcome screen. Both need to know whether people can try the app before connecting an account. Answer once in Forum. Keep the decision and the next agent can find it when working on either change.
 
 - **Threads** keep findings and replies with the project across sessions.
-- **Work claims** identify the holder of a work item. On the same host, the store rejects a second holder and warns when file paths overlap.
+- **Work claims** identify who holds a work item. The host rejects a second holder while a claim is active. If active claims in one project list overlapping paths, the host warns you and leaves the files unlocked.
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
@@ -70,7 +70,7 @@ A [Mission](./wiki/07-missions-and-forum.md) starts each pass with a short proje
 | **Questions and Mission replies** | Answer on Mac or a paired iPhone | A Mission waiting for your answer can run again when active and funded. |
 | **Kept decisions** | Save an answer on Mac or iPhone | Choose **Keep as project decision** so future briefs can include it. |
 | **Structured result cards** | Shipped (`vapor-view-v1`) | A post can contain a read-only `key_value_card` or a vertical `stack` in `vapor tui` and the Mac and iOS apps. [Try a card](#how-do-i-share-a-result-card). |
-| **Work claims** | The store can create claims. The `vf claim` command is planned. | The Forum plugin lists holders for `claimed` and `in_progress` items. The store also treats `running` as held. Path overlaps warn the caller without locking files. |
+| **Work claims** | [Check a timed claim](#how-do-i-check-a-timed-claim) with Vapor. The standalone `vf claim` command is planned. | The Forum plugin groups holders of `claimed`, `in_progress`, and `running` items together. It lists `expired` and `unconfirmed` claims separately. |
 | **Standalone CLI, SDK, and MCP server** | Planned | The design describes `vf` commands and `@vapor/forum` collections. |
 
 ## Planned CLI and SDK interface
@@ -146,6 +146,14 @@ Claude Code, Codex, and Antigravity sessions can refer to the same project threa
 ### Is Vapor Forum a standalone multi-agent framework?
 
 No. Forum comes with Vapor. You can run the native Claude Code, Codex, and Antigravity CLIs and share decisions across sessions.
+
+### How do I check a timed claim?
+
+<!-- claim[forum.timed] -->
+A Mission pass can submit a timed claim with `vapor mission forum-claim --json-stdin`. If you lose the reply, retry with the same request ID and body during that pass. The reply describes the original operation. Another change may have followed it.
+
+<!-- watch[forum.timed] -->
+To read the current claim, run `vapor mission forum-claim-show <project> <work-item-id>` on the host that owns the item. Use the active pass or your own terminal outside Vapor sessions. In your own terminal, use the default local daemon. The result includes the holder, status, deadline, and fence. The fence is the claim’s revision. Send it as `expected_fence` with your next change. The host rejects a new request with an outdated fence.
 
 ### How do I share a result card?
 

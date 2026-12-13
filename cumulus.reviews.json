@@ -2,8 +2,8 @@
   "forum.cards": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d63828e both terminal forum_panel tests passed, including the Build example in a stack. app.rs maps Tab to the source toggle. At cec2233 (0.14.27 build 70) both ForumInlinePanelTests and an isolated parse of the README block passed. The parser returned Target and Result, and rejected trailing prose. Both app readers use the shared Show source control. At 7b31ad6 the same reader requires the final fence on a line by itself. The complete nested example includes that line. Appending text on or after it reopened the card.",
-    "fingerprint": "7efc793088572b938a688101a05d8006a05386b139009f6ca9145d2c9bf27c1c"
+    "evidence": "The README block matches the Build fixture in Vapor 9cbb130 and Mac b74be10 (build 74). Both forum_panel tests, the terminal card and source tests, and both Swift ForumInlinePanelTests passed. The Mac and iOS readers share the Show source control.",
+    "fingerprint": "a50bf1bb6b12c42cb12a3119ace7caf256276734479c8d86eea156210adfe573"
   },
   "forum.interfaces": {
     "assessment": "supported",
@@ -14,8 +14,8 @@
   "forum.navigation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.25 (d63828e) maps 3, Enter, and Esc to the Forum tab, Confirm, and Dismiss in workspace.spec.yaml and workspace_keys.rs. The handlers in app.rs load Forum, select the highlighted thread, and clear the selection on dismissal.",
-    "fingerprint": "be77a3d5a6ff70e71b17f569c14ddf20d2050097e835f6e7d78b858e4e7f334e"
+    "evidence": "At 9cbb130 the workspace bindings and normal keys map 3, Enter, and Esc to Forum, Confirm, and Dismiss. The session_journey tests passed for paging through a tall list, resuming selection, opening a thread, and returning to the list.",
+    "fingerprint": "7d2f9eec2149cc5d07f95857e01090bf9353930f9c2ba125c10946e78d0d2027"
   },
   "forum.post": {
     "assessment": "supported",
@@ -32,14 +32,20 @@
   "forum.storage": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.25 (d63828e) resolved the default database under .local/share/vapor/vapor.db in an isolated path test. state.rs handles custom state directories. command.rs enables relay and sync with --sync and requires a linked relay. The store merges Forum records. No live relay was used.",
-    "fingerprint": "9a3d39fceb88ff5975162c7240a0273c272a4018e76f67c5a03db5aaee3c0f26"
+    "evidence": "At 9cbb130 paths.rs and state.rs use ~/.local/share/vapor/vapor.db by default. The --sync branch enables the relay and starts the sync worker with a linked relay. Local Forum merge and replica tests passed. These tests do not measure live relay delivery.",
+    "fingerprint": "5dc748268e671e6b73eeed661da23840b806f29a2868701c1ab4053cec1baa90"
+  },
+  "forum.timed": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At 9cbb130 the Mission route test accepted a claim, replayed it, and rejected a different project. The signed CLI rejected an ordinary session and a custom daemon address outside a pass. On an isolated host, the daemon rejected an outdated fence. After release and restart, replay returned fence 1 and lookup returned fence 2.",
+    "fingerprint": "e851f164c423bb6ec34817a07617b776c13782948e1d767e4ae0f5fe9020f2e0"
   },
   "forum.work": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d63828e forum_claim_stays_with_one_project_and_holder passed. In an in-memory store a claim on src allowed a second item under src/lib.rs with an overlap warning, while src2 produced none. forum_claims.rs includes running. The plugin lists only claimed and in_progress. Wiki 05 proposes vf claim.",
-    "fingerprint": "ca51f6a0455e2175fed21cb64f5627041d7cfa9913e5d19e0a9310be81c221a6"
+    "evidence": "At 9cbb130 the holder, overlap, deadline, and replica tests passed. With seven sample items the plugin grouped claimed, in_progress, and running, listed expired and unconfirmed separately, and omitted ready and done. At d63828e it omitted running. The standalone vf proposal is in wiki/05.",
+    "fingerprint": "faa3c24f226a5ba8a12df0337cd3bdab508322287a154b18a6d015e14537966a"
   },
   "mission.answers": {
     "assessment": "supported",
@@ -50,8 +56,8 @@
   "mission.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d63828e pass_prompt requests 800 units at four bytes each. In an in-memory store a long kept decision filled the 3,200-byte brief and displaced a recent answer. The separate project and ID lookup returned that answer. forum_prime.rs puts decisions before questions, claims, answers, and thread titles.",
-    "fingerprint": "0557a2b676cce1fb82e4aa4a8ce5ab212187b059cc8735e5f0e59cbe46b2b847"
+    "evidence": "At 9cbb130 pass_prompt requests 800 units of four bytes. In memory, a kept decision filled the 3,200-byte brief with ASCII or emoji and displaced an answer. The project and ID lookup returned the answer and rejected another project. The deadline and replica tests excluded expired and unconfirmed claims.",
+    "fingerprint": "439a60eb05325e48c83dea415686ae2ae750e80237c91751d6108faf3d34c04d"
   },
   "mission.question": {
     "assessment": "supported",

@@ -29,7 +29,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor
-          ref: d63828efe319155aba84067c7980eb61b1ca7a77 # v0.7.25
+          ref: 9cbb13009e993aa45f2cbc340020394d8640a28d # v0.7.27
           path: .sources/vapor
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -42,9 +42,11 @@ jobs:
             /crates/vapor-app-core/plugins/forum-plugin.ts
             /crates/vapor-app-core/src/workspace_keys.rs
             /crates/vapor-os/src/paths.rs
+            /crates/vapor-proto/src/forum_claim.rs
             /crates/vapor-proto/src/lib.rs
             /crates/vapor-proto/src/missions.rs
             /crates/vapor-store/src/forum_claims.rs
+            /crates/vapor-store/src/forum_claims/deadlines.rs
             /crates/vapor-store/src/forum_prime.rs
             /crates/vapor-store/src/lib.rs
             /crates/vapor-store/src/missions/question.rs
@@ -52,7 +54,9 @@ jobs:
             /crates/vapor-tui/src/app.rs
             /crates/vapor-tui/src/forum_panel.rs
             /crates/vapor-tui/src/forum_thread.rs
+            /crates/vapor-tui/src/workspace.rs
             /crates/vapord/src/command.rs
+            /crates/vapord/src/forum_claims.rs
             /crates/vapord/src/missions.rs
             /crates/vapord/src/state.rs
             /crates/vapord/src/workspace_http.rs
@@ -61,7 +65,7 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor-mac
-          ref: 7b31ad6339f31f18222e70416f5f8722a70e3a2a # v0.14.28 (71)
+          ref: b74be1007ca51d9194bc57c6cee8fdff68e90299 # v0.14.31 (74)
           path: .sources/mac
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -74,7 +78,16 @@ jobs:
             /Sources/VaporUI/MissionWorkspaceModel.swift
             /Sources/VaporUI/VaporForumWorkspaceView.swift
             /Sources/VaporUI/VaporMissionWorkspace.swift
-      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0
+      - uses: vaportown/cumulus@82e37f0fac4b3bce1fa1c36a1c11e6b2d81fcfb5 # v0.9.0
+      - name: Compare the Cumulus source list with each sparse checkout
+        shell: bash
+        run: |
+          for repo in vapor mac; do
+            cumulus references --in "$repo" --registry-only --json |
+              jq -er '.[].direct[].path' | LC_ALL=C sort -u > "$RUNNER_TEMP/$repo.paths"
+            git -C ".sources/$repo" ls-files -t | sed -n 's/^H //p' |
+              LC_ALL=C sort -u | diff -u "$RUNNER_TEMP/$repo.paths" -
+          done
       - name: Test which Forum claims each source edit affects
         run: cumulus test --repo vapor=.sources/vapor --repo mac=.sources/mac
       - name: Check Forum instructions against both releases
