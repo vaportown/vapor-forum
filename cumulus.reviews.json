@@ -70,5 +70,11 @@
     "date": "2026-12-13",
     "evidence": "At d63828e the store tests mission_reads_project_answer_before_funding_without_consuming_it and mission_question_wake_is_exact_and_consumed_once passed. Pause and insufficient fuel delayed admission. The linked answer survived resume, and an unrelated answer or a consumed reply did not start another pass. The daemon Forum wake tests passed.",
     "fingerprint": "34c363b4fc631a9e912a5ed1beb6047dc64aada886710fd95d22af42686a20b5"
+  },
+  "review.commands": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "With Vapor 9cbb130 and Mac b74be10, Cumulus 0.9.0 and 0.9.1 ran 123 cases and accepted the reviews. Adding a weekday to the retry instructions reopened forum.timed and failed the required review. The source filter omitted that edit.",
+    "fingerprint": "b35056ef3b77077bc327b3b875fc7d3fc877d47999bb89c1bd82e78da7cbd12f"
   }
 }

@@ -269,6 +269,22 @@
       "terms": ["Questions and Mission replies", "duplicate answer"],
       "review": "Trace Mission eligibility, fuel at admission, and the project and question lookup. Check the paused and unfunded cases and duplicate delivery in the store’s Mission tests.",
       "maxAgeDays": 180
+    },
+    "review.commands": {
+      "statement": "The Forum checks read the Vapor and Mac app checkouts. The local report includes passage edits. The release comparison lists claims whose selected sources changed.",
+      "sources": [
+        {"path": ".github/workflows/ci.yml", "range": {"start": "- name: Read Forum sources from the Vapor release", "end": "run: cumulus check --require-reviews --summary --repo vapor=.sources/vapor --repo mac=.sources/mac"}}
+      ],
+      "targets": [
+        {"path": "AGENTS.md", "quote": "Use [Cumulus]"},
+        {"path": "AGENTS.md", "quote": "Point `vapor` and `mac`"},
+        {"path": "AGENTS.md", "quote": "When a release ships,"},
+        {"path": "AGENTS.md", "quote": "Set `previous_commit`"},
+        {"path": "AGENTS.md", "quote": "Read `cumulus explain ID"},
+        {"path": "AGENTS.md", "quote": "After verifying a claim, write"}
+      ],
+      "maxAgeDays": 180,
+      "review": "Verify both checkout revisions against CI. Run the local commands. Change the retry guidance for a timed claim in a disposable checkout. Compare the two reports and check that the required review fails."
     }
   }
 }

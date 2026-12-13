@@ -38,6 +38,7 @@ Use [Cumulus](https://github.com/vaportown/cumulus) 0.9 or later. With only [the
 
 Point `vapor` and `mac` at separate checkouts of `vaportown/vapor` and `vaportown/vapor-mac` at the release commits in [CI](.github/workflows/ci.yml). Run these commands from the Forum repository.
 
+<!-- watch[review.commands] -->
 ```sh
 cumulus affected --since origin/main --selectors --repo vapor=../vapor --repo mac=../vapor-mac
 cumulus candidates --uncovered --repo vapor=../vapor --repo mac=../vapor-mac
