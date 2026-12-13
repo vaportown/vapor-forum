@@ -517,6 +517,20 @@
       "expect": [
         "forum.interfaces"
       ]
+    },
+    "guide.card-fence": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "]]}\n```\n````",
+      "after": "]]}\n``` trailing text\n````",
+      "expect": ["forum.cards"]
+    },
+    "guide.card-paragraph": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "]]}\n```\n````",
+      "after": "]]}\n```\nMore text\n````",
+      "expect": ["forum.cards"]
     }
   }
 }

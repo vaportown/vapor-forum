@@ -131,8 +131,7 @@
       ],
       "targets": [
         {"path": "README.md", "quote": "| **Structured result cards**", "context": "line"},
-        {"path": "README.md", "quote": "```vapor-view-v1", "context": "line"},
-        {"path": "README.md", "quote": "{\"kind\":\"key_value_card\"", "context": "line"}
+        {"path": "README.md", "quote": "```vapor-view-v1"}
       ],
       "terms": ["vapor-view-v1", "key_value_card", "Show source"],
       "review": "Run the forum_panel and ForumInlinePanelTests fixtures for the card and vertical stack. Compare the complete README example including its fence. Trace Tab, Show source, and text fallback on both code paths.",

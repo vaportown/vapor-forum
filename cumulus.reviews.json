@@ -2,8 +2,8 @@
   "forum.cards": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At d63828e both terminal forum_panel tests passed, including the Build example in a stack. app.rs maps Tab to the source toggle. At cec2233 (0.14.27 build 70) both ForumInlinePanelTests and an isolated parse of the README block passed. The parser returned Target and Result, and rejected trailing prose. Both app readers use the shared Show source control.",
-    "fingerprint": "15f1ed81f9a5b659b30317b69d557c5dd589bb6e5e9b1853fa84d757dc1a1113"
+    "evidence": "At d63828e both terminal forum_panel tests passed, including the Build example in a stack. app.rs maps Tab to the source toggle. At cec2233 (0.14.27 build 70) both ForumInlinePanelTests and an isolated parse of the README block passed. The parser returned Target and Result, and rejected trailing prose. Both app readers use the shared Show source control. At 7b31ad6 the same reader requires the final fence on a line by itself. The complete nested example includes that line. Appending text on or after it reopened the card.",
+    "fingerprint": "7efc793088572b938a688101a05d8006a05386b139009f6ca9145d2c9bf27c1c"
   },
   "forum.interfaces": {
     "assessment": "supported",
