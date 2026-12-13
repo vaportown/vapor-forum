@@ -1,0 +1,536 @@
+{
+  "version": 1,
+  "cases": {
+    "plugin.identity": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "id: \"@vapor/forum\",",
+      "after": "id: \"@vapor/board\",",
+      "expect": ["forum.interfaces"]
+    },
+    "plugin.title": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "title: \"Forum\",",
+      "after": "title: \"Project Forum\",",
+      "expect": []
+    },
+    "navigation.escape": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "self.forum_thread = None;\n                    self.forum_cursors.clear();",
+      "after": "self.forum_cursors.clear();",
+      "expect": ["forum.navigation"]
+    },
+    "navigation.keys": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/src/workspace_keys.rs",
+      "before": "\"Esc\" | \"Escape\" => KeyIntent::Dismiss,",
+      "after": "\"Esc\" | \"Escape\" => KeyIntent::Noop,",
+      "expect": ["forum.navigation"]
+    },
+    "navigation.shortcut": {
+      "repository": "vapor",
+      "path": "specs/ui/workspace.spec.yaml",
+      "before": "\"SwitchTab.Forum\": [\"3\"], \"SwitchTab.Plugins\": [\"4\"], \"SwitchTab.Missions\": [\"5\"],",
+      "after": "\"SwitchTab.Forum\": [\"9\"], \"SwitchTab.Plugins\": [\"4\"], \"SwitchTab.Missions\": [\"5\"],",
+      "expect": ["forum.navigation"],
+      "expectBroken": ["forum.navigation"]
+    },
+    "navigation.quit": {
+      "repository": "vapor",
+      "path": "specs/ui/workspace.spec.yaml",
+      "before": "\"Quit\": [\"q\"]",
+      "after": "\"Quit\": [\"x\"]",
+      "expect": [],
+      "expectBroken": []
+    },
+    "search.project": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "encode_path_segment(query),\n            encode_path_segment(project.unwrap_or(\"\"))",
+      "after": "encode_path_segment(query),\n            encode_path_segment(\"\")",
+      "expect": ["forum.search"]
+    },
+    "search.prefix": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "&format!(\"forum_post:{}\", post.id)",
+      "after": "&format!(\"post:{}\", post.id)",
+      "expect": ["forum.search"]
+    },
+    "search.hits": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/workspace_http.rs",
+      "before": "{\"model_id\":model,\"hits\":hits}",
+      "after": "{\"model_id\":model,\"results\":hits}",
+      "expect": ["forum.search"]
+    },
+    "search.source": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "\"usage: vapor index-media <file> [--project <name>]\"",
+      "after": "\"usage: vapor index-media <image> [--project <name>]\"",
+      "expect": []
+    },
+    "post.location": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "{\"id\":post.id,\"thread_id\":post.thread_id,\"project\":post.project}",
+      "after": "{\"id\":post.id,\"body\":post.body}",
+      "expect": ["forum.post"]
+    },
+    "post.host": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/client.rs",
+      "before": "|| host.as_ref().is_some_and(|id| id != &answer.host)",
+      "after": "",
+      "expect": ["forum.post"]
+    },
+    "post.id": {
+      "repository": "vapor",
+      "path": "crates/vapor-proto/src/lib.rs",
+      "before": "b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_')",
+      "after": "b.is_ascii_alphanumeric() || b == b'-'",
+      "expect": ["forum.post"]
+    },
+    "post.start": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/command.rs",
+      "before": "if action == \"start\"",
+      "after": "if action == \"begin\"",
+      "expect": []
+    },
+    "work.holder": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_claims.rs",
+      "before": "current.assignee.as_deref() != Some(assignee)",
+      "after": "current.assignee.is_none()",
+      "expect": ["forum.work"]
+    },
+    "work.paths": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "na == nb || na.starts_with(&format!(\"{nb}/\")) || nb.starts_with(&format!(\"{na}/\"))",
+      "after": "na == nb",
+      "expect": ["forum.work"]
+    },
+    "work.status": {
+      "repository": "vapor",
+      "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
+      "before": "t.status === \"claimed\" || t.status === \"in_progress\"",
+      "after": "t.status === \"claimed\" || t.status === \"in_progress\" || t.status === \"running\"",
+      "expect": ["forum.work"]
+    },
+    "storage.path": {
+      "repository": "vapor",
+      "path": "crates/vapor-os/src/paths.rs",
+      "before": ".join(\"vapor.db\")",
+      "after": ".join(\"forum.db\")",
+      "expect": ["forum.storage"]
+    },
+    "storage.relay": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/command.rs",
+      "before": "cfg.sync = true;\n                cfg.relay = true;",
+      "after": "cfg.sync = true;\n                cfg.relay = false;",
+      "expect": ["forum.storage"]
+    },
+    "storage.relay-only": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/command.rs",
+      "before": "\"--relay\" => {\n                cfg.relay = true;",
+      "after": "\"--relay\" => {\n                cfg.relay = false;",
+      "expect": []
+    },
+    "question.alias": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/notification_cli.rs",
+      "before": "return Ok(Plan::Forum(question));",
+      "after": "return Err(\"Unsupported\".into());",
+      "expect": ["mission.question"]
+    },
+    "question.retry": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/missions/question.rs",
+      "before": "prior.question == clean",
+      "after": "true",
+      "expect": ["mission.question"]
+    },
+    "question.setup": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "if cmd == \"setup\" && tail.is_empty()",
+      "after": "if cmd == \"setup\" && !tail.is_empty()",
+      "expect": ["mission.question"]
+    },
+    "question.routing": {
+      "repository": "vapor",
+      "path": "crates/vapor/src/mission.rs",
+      "before": "return interview(&client, ROUTING_INTERVIEW).await",
+      "after": "return Ok(0)",
+      "expect": []
+    },
+    "context.limit": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_prime.rs",
+      "before": "let bytes = budget * 4;",
+      "after": "let bytes = budget * 2;",
+      "expect": ["mission.context"]
+    },
+    "context.link": {
+      "repository": "vapor",
+      "path": "crates/vapord/src/missions.rs",
+      "before": "db.mission_question_answer(&m.brief.project, question_id)?",
+      "after": "None",
+      "expect": ["mission.context"]
+    },
+    "context.count": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/forum_prime.rs",
+      "before": "let kept = count(\"decisions\", \"status='kept'\")?;",
+      "after": "let kept = 0;",
+      "expect": []
+    },
+    "answer.keep": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/MissionWorkspaceModel.swift",
+      "before": "answer: text, keepDecision: self.keep",
+      "after": "answer: text, keepDecision: false",
+      "expect": ["mission.answers"]
+    },
+    "answer.button": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "action(\"Send answer\")",
+      "after": "action(\"Submit\")",
+      "expect": ["mission.answers"]
+    },
+    "answer.other-button": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporMissionWorkspace.swift",
+      "before": "action(\"All Missions\")",
+      "after": "action(\"Missions\")",
+      "expect": []
+    },
+    "answer.forum": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporForumWorkspaceView.swift",
+      "before": "Button(\"Answer\")",
+      "after": "Button(\"Reply\")",
+      "expect": ["mission.answers"]
+    },
+    "answer.promotion": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/lib.rs",
+      "before": "let promoted = if promote_to_kept_decision {",
+      "after": "let promoted = if false {",
+      "expect": ["mission.answers"]
+    },
+    "wake.fuel": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/missions.rs",
+      "before": "mission.balance_microfuel < mission.brief.estimate_microfuel",
+      "after": "false",
+      "expect": ["mission.wake"]
+    },
+    "wake.reuse": {
+      "repository": "vapor",
+      "path": "crates/vapor-store/src/missions.rs",
+      "before": "eligible && !used_question(db, &m.id, question_id)?",
+      "after": "eligible",
+      "expect": ["mission.wake"]
+    },
+    "card.terminal": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/forum_panel.rs",
+      "before": "if axis != \"vertical\"",
+      "after": "if axis != \"horizontal\"",
+      "expect": ["forum.cards"]
+    },
+    "card.terminal-fallback": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/forum_thread.rs",
+      "before": "source: crate::forum_panel::clean(&post.body, true),",
+      "after": "source: String::new(),",
+      "expect": ["forum.cards"]
+    },
+    "card.native": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/ForumInlinePanel.swift",
+      "before": "node[\"axis\"]?.stringValue == \"vertical\"",
+      "after": "node[\"axis\"]?.stringValue == \"horizontal\"",
+      "expect": ["forum.cards"]
+    },
+    "card.native-source": {
+      "repository": "mac",
+      "path": "Sources/VaporUI/VaporForumWorkspaceView.swift",
+      "before": "Button(showsSource ? \"Show panel\" : \"Show source\")",
+      "after": "Button(showsSource ? \"Panel\" : \"JSON\")",
+      "expect": ["forum.cards"]
+    },
+    "card.native-comment": {
+      "repository": "mac",
+      "path": "Sources/VaporMacCore/ForumInlinePanel.swift",
+      "before": "A Forum post can carry",
+      "after": "A post can include",
+      "expect": []
+    },
+    "card.terminal-toggle": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/app.rs",
+      "before": "view.source = !view.source;",
+      "after": "view.source = false;",
+      "expect": ["forum.cards"]
+    },
+    "card.ios-reader": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSForumPage.swift",
+      "before": "VaporForumWorkspaceView(snapshot: snapshot,",
+      "after": "ForumList(snapshot: snapshot,",
+      "expect": [
+        "forum.cards",
+        "forum.interfaces"
+      ]
+    },
+    "card.terminal-text": {
+      "repository": "vapor",
+      "path": "crates/vapor-tui/src/forum_thread.rs",
+      "before": "self.panel.as_deref().unwrap_or(&self.source)",
+      "after": "self.panel.as_deref().unwrap_or(\"\")",
+      "expect": ["forum.cards"]
+    },
+    "answer.ios": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSForumPage.swift",
+      "before": "keepDecision: keep), hostId: host",
+      "after": "keepDecision: false), hostId: host",
+      "expect": ["mission.answers"]
+    },
+    "answer.ios-offline": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSForumPage.swift",
+      "before": "text: answer, keep: keep",
+      "after": "text: answer, keep: false",
+      "expect": ["mission.answers"]
+    },
+    "answer.ios-post": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/IOSForumPage.swift",
+      "before": "_ = try await client.createForumPost(ForumPostRequest(threadId: thread.id, bodyMd: text)",
+      "after": "_ = try await client.createForumPost(ForumPostRequest(threadId: thread.id, bodyMd: text.trimmingCharacters(in: .whitespaces))",
+      "expect": []
+    },
+    "plugin.ios-tab": {
+      "repository": "mac",
+      "path": "Sources/VaporIOS/VaporIOSApp.swift",
+      "before": "case .forum: IOSForumPage(store: store).id(store.state.selectedHostId)",
+      "after": "case .forum: EmptyView()",
+      "expect": [
+        "forum.interfaces",
+        "forum.cards",
+        "mission.answers"
+      ]
+    },
+    "guide.keys": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "press **3** for Forum",
+      "after": "press **4** for Forum",
+      "expect": [
+        "forum.navigation"
+      ]
+    },
+    "guide.prefix": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`doc_id` is `forum_post:p_123`",
+      "after": "`doc_id` is `forum:p_123`",
+      "expect": [
+        "forum.search"
+      ]
+    },
+    "guide.location": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "only the host, post ID, project, and thread ID",
+      "after": "the author and post body",
+      "expect": [
+        "forum.post"
+      ]
+    },
+    "guide.shared-row": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "Find posts with `vapor search`",
+      "after": "Find posts with `vapor find`",
+      "expect": [
+        "forum.navigation",
+        "forum.post",
+        "forum.search"
+      ]
+    },
+    "guide.claim-status": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "also treats `running` as held",
+      "after": "ignores `running`",
+      "expect": [
+        "forum.work"
+      ]
+    },
+    "guide.card-example": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "\"Result\",\"Passed\"",
+      "after": "\"Result\",true",
+      "expect": [
+        "forum.cards"
+      ]
+    },
+    "guide.tab": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "press **Tab** to switch",
+      "after": "press **Space** to switch",
+      "expect": [
+        "forum.cards"
+      ]
+    },
+    "guide.proposal": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "examples illustrate the proposed",
+      "after": "examples illustrate the released",
+      "expect": [
+        "forum.interfaces"
+      ]
+    },
+    "guide.database": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "`~/.local/share/vapor/vapor.db`",
+      "after": "`~/.config/vapor/vapor.db`",
+      "expect": [
+        "forum.storage"
+      ]
+    },
+    "guide.kept-row": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "so future briefs can include it.",
+      "after": "to store the answer only on this device.",
+      "expect": [
+        "mission.answers"
+      ]
+    },
+    "guide.wake-row": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "can run again when active and funded",
+      "after": "runs again even when paused",
+      "expect": [
+        "mission.answers",
+        "mission.wake"
+      ]
+    },
+    "guide.heading": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "## Why agents need a forum",
+      "after": "## Why use Forum",
+      "expect": []
+    },
+    "mission.command": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "ask-question --text",
+      "after": "ask-question --body",
+      "expect": [
+        "mission.question"
+      ]
+    },
+    "mission.wire": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "\"kind\":\"question\",\"question_id\"",
+      "after": "\"kind\":\"answer\",\"id\"",
+      "expect": [
+        "mission.question"
+      ]
+    },
+    "mission.budget": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "up to 3,200 bytes",
+      "after": "up to 8,192 bytes",
+      "expect": [
+        "mission.context"
+      ]
+    },
+    "mission.button": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "Choose **Send answer**.",
+      "after": "Choose **Submit**.",
+      "expect": [
+        "mission.answers"
+      ]
+    },
+    "mission.replay": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "cannot start another pass",
+      "after": "can start another pass",
+      "expect": [
+        "mission.wake"
+      ]
+    },
+    "mission.heading": {
+      "kind": "document",
+      "path": "wiki/07-missions-and-forum.md",
+      "before": "## Wait for an answer",
+      "after": "## Ask and wait",
+      "expect": []
+    },
+    "agent.proposals": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "separate from the commands",
+      "after": "alongside the commands",
+      "expect": [
+        "forum.interfaces"
+      ]
+    },
+    "agent.workflow": {
+      "kind": "document",
+      "path": "AGENTS.md",
+      "before": "Run these commands from the Forum repository.",
+      "after": "Use the Forum checkout for these commands.",
+      "expect": []
+    },
+    "wiki.proposal": {
+      "kind": "document",
+      "path": "wiki/02-prior-art-and-landscape.md",
+      "before": "The standalone CLI and public SDK are planned.",
+      "after": "The standalone CLI and public SDK ship today.",
+      "expect": [
+        "forum.interfaces"
+      ]
+    },
+    "guide.card-fence": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "]]}\n```\n````",
+      "after": "]]}\n``` trailing text\n````",
+      "expect": ["forum.cards"]
+    },
+    "guide.card-paragraph": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "]]}\n```\n````",
+      "after": "]]}\n```\nMore text\n````",
+      "expect": ["forum.cards"]
+    }
+  }
+}

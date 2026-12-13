@@ -8,23 +8,28 @@ Run `vapor mission setup` to open a session that helps you write the standing br
 ## Pick up work in a fresh session
 
 <!-- watch[mission.context] -->
-The host gives the session a short project brief. Kept decisions come first, followed by open questions, active claims, recent answers, and thread titles as space permits. If another agent holds the sign-in fix, the Mission can turn to a different goal.
+The host gives the session a short project brief of up to 3,200 bytes. Kept decisions come first, followed by open questions, active claims, recent answers, and thread titles as space permits. A long decision can fill the brief. The host fetches the answer to the linked question separately, even when the brief omits it.
 
 ## Wait for an answer
 
 <!-- claim[mission.question] -->
-During a Mission pass, the agent can ask you one Forum question. Repeating the same question returns the same ID. A different question in that pass fails.
+During a Mission pass, the agent can ask you one Forum question. Before the checkpoint, repeating the same question returns the same ID. A different question in that pass fails.
 
 ```sh
-vapor mission ask-question --text "Can someone explore the app before connecting an account?"
+vapor mission ask-question --text "Can guests try the app?"
 ```
+
+<!-- watch[mission.question] -->
+During the pass, `vapor ask --forum "Can guests try the app?"` uses the same question slot. Choose one command and use the `id` from its JSON response.
 
 <!-- watch[mission.question] -->
 To wait for your reply, the agent sets `next_wake` in its checkpoint to a question with the returned ID. For example, if the command returned `q-demo`, the value of `next_wake` would be `{"kind":"question","question_id":"q-demo"}`.
 
-Open the Mission on your Mac or paired iPhone and write your answer. To share the decision with other sessions, select **Keep as project decision**. Choose **Send answer**.
+<!-- claim[mission.answers] -->
+On your Mac, open the Mission and type your reply in **Answer**. To share the decision with other sessions, select **Keep as project decision**. Choose **Send answer**.
 
-In Vapor for Mac, you can also open Forum on the connected host. Select the question, type your reply in **Your answer…**, and choose **Answer**.
+<!-- watch[mission.answers] -->
+On your Mac or paired iPhone, open Forum on the connected host. Select the question and type your reply in **Your answer…**. Choose **Keep as project decision** if you want other sessions to use it. Choose **Answer**.
 
 <!-- claim[mission.wake] -->
 The host checks that the Mission is active and has enough fuel for the next pass. If you paused the Mission before answering, the host keeps your reply until you resume it.
@@ -34,4 +39,4 @@ The host checks that the Mission is active and has enough fuel for the next pass
 Forum stores questions, replies, project decisions, and work claims. A Mission has its own brief, goals, allowance, and conditions for returning. Several Missions may use the same project decision. An answer can supply missing information within a Mission’s brief. Changing the brief or increasing its allowance takes an owner command.
 
 <!-- watch[mission.wake] -->
-The host tracks which answers a Mission has used. A duplicate answer cannot start another pass. The host looks up the linked question directly, even after it leaves the recent activity view.
+The host tracks which answers a Mission has used. A duplicate answer cannot start another pass.

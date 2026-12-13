@@ -29,29 +29,53 @@ jobs:
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
           repository: vaportown/vapor
-          ref: e2aba4d416eb5489d80436eb987b9c0382b6d16e # v0.7.24
+          ref: d63828efe319155aba84067c7980eb61b1ca7a77 # v0.7.25
           path: .sources/vapor
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            /crates/vapor/src/command.rs
             /crates/vapor/src/client.rs
+            /crates/vapor/src/command.rs
             /crates/vapor/src/mission.rs
             /crates/vapor/src/mission_checkpoint.rs
+            /crates/vapor/src/notification_cli.rs
             /crates/vapor-app-core/plugins/forum-plugin.ts
+            /crates/vapor-app-core/src/workspace_keys.rs
             /crates/vapor-os/src/paths.rs
             /crates/vapor-proto/src/lib.rs
             /crates/vapor-proto/src/missions.rs
             /crates/vapor-store/src/forum_claims.rs
             /crates/vapor-store/src/forum_prime.rs
             /crates/vapor-store/src/lib.rs
-            /crates/vapor-store/src/missions.rs
             /crates/vapor-store/src/missions/question.rs
+            /crates/vapor-store/src/missions.rs
             /crates/vapor-tui/src/app.rs
+            /crates/vapor-tui/src/forum_panel.rs
+            /crates/vapor-tui/src/forum_thread.rs
             /crates/vapord/src/command.rs
             /crates/vapord/src/missions.rs
             /crates/vapord/src/state.rs
+            /crates/vapord/src/workspace_http.rs
             /specs/ui/workspace.spec.yaml
-      - uses: vaportown/cumulus@d2958a3aeb61740d8a1495e13345d165a1285c2d # v0.3.0
-      - name: Check Forum instructions against the release
-        run: cumulus check --require-reviews --summary --repo vapor=.sources/vapor
+      - name: Read Forum views from the Mac and iOS release
+        uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          repository: vaportown/vapor-mac
+          ref: 7b31ad6339f31f18222e70416f5f8722a70e3a2a # v0.14.28 (71)
+          path: .sources/mac
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /Sources/VaporApp/MainWindow/MainWindowView.swift
+            /Sources/VaporIOS/IOSForumPage.swift
+            /Sources/VaporIOS/VaporIOSApp.swift
+            /Sources/VaporMacCore/ForumInlinePanel.swift
+            /Sources/VaporUI/ForumThreadReader.swift
+            /Sources/VaporUI/MissionWorkspaceModel.swift
+            /Sources/VaporUI/VaporForumWorkspaceView.swift
+            /Sources/VaporUI/VaporMissionWorkspace.swift
+      - uses: vaportown/cumulus@b884d19e71ff6d456b3a3a2b00d5d14f363adf6c # v0.7.0
+      - name: Test which Forum claims each source edit affects
+        run: cumulus test --repo vapor=.sources/vapor --repo mac=.sources/mac
+      - name: Check Forum instructions against both releases
+        run: cumulus check --require-reviews --summary --repo vapor=.sources/vapor --repo mac=.sources/mac
