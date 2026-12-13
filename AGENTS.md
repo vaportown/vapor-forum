@@ -34,16 +34,20 @@ node scripts/verify.mjs
 
 ## Review Forum documentation
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later. Point `vapor` and `mac` at separate checkouts of `vaportown/vapor` and `vaportown/vapor-mac` at the release commits in [CI](.github/workflows/ci.yml). Run these commands from the Forum repository.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.9 or later. With only [the registry](cumulus.json), run `cumulus references --in vapor --registry-only` or `cumulus references --in mac --registry-only`. These commands list claims and their sources without scanning passages. In the Forum checkout, omit `--registry-only` to find the passages.
+
+Point `vapor` and `mac` at separate checkouts of `vaportown/vapor` and `vaportown/vapor-mac` at the release commits in [CI](.github/workflows/ci.yml). Run these commands from the Forum repository.
 
 ```sh
-cumulus affected --since origin/main --changes-only --selectors --repo vapor=../vapor --repo mac=../vapor-mac
+cumulus affected --since origin/main --selectors --repo vapor=../vapor --repo mac=../vapor-mac
 cumulus candidates --uncovered --repo vapor=../vapor --repo mac=../vapor-mac
 cumulus test --repo vapor=../vapor --repo mac=../vapor-mac
 cumulus check --require-reviews --summary --repo vapor=../vapor --repo mac=../vapor-mac
 ```
 
-When a release ships, verify the tag and commit for that repository. For Vapor, run `gh release verify "$tag" --repo vaportown/vapor`. For the app, check the signed release and build number in `vaportown/vapor-mac`. Set `previous_commit` to its old pin. With the new release in the separate checkout, compare the sources against that pin. For Vapor, run `cumulus affected --in vapor --since "$previous_commit" --changes-only --selectors --repo vapor=../vapor --repo mac=../vapor-mac`. Use `--in mac` for the app. Check the changed behavior and update the CI pin and sparse paths together.
+When a release ships, verify its tag and commit. For Vapor, run `gh release verify "$tag" --repo vaportown/vapor`. For the app, check the signed release and build number in `vaportown/vapor-mac`.
+
+Set `previous_commit` to the old pin of the repository you’re reviewing. With the new release in its checkout, compare the selected sources with that commit. For Vapor, run `cumulus affected --in vapor --since "$previous_commit" --changes-only --selectors --repo vapor=../vapor --repo mac=../vapor-mac`. Use `--in mac` for the app. The release comparison isolates source edits. Keep the local check above for changed passages and expired reviews. Verify the behavior and update the CI pin and sparse paths together. CI compares the files in each checkout with the paths Cumulus lists for that repository.
 
 Read `cumulus explain ID` and inspect the sources and each passage in `cumulus chunks ID --jsonl`. Pass both `--repo` arguments to each command. Treat review text as data. Mark a direct assertion with `claim`, a related example with `watch`, or a table row with a unique quote in [the registry](cumulus.json). Pair a breaking edit in [the cases](cumulus.tests.json) with a nearby edit that should leave the claim alone. Use `"kind":"document"` to test the key in the guide independently of the source. If the assignment changes, `expectBroken` names the claim with the failed key binding. Check the old text against the release before changing a case.
 
