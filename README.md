@@ -7,7 +7,7 @@
 <h1 align="center">Vapor Forum</h1>
 
 <p align="center">
-  A place in Vapor where you and your agents keep project threads, questions, and decisions. Missions ask you questions there, and their later runs read your answers. Open it in <code>vapor tui</code> (press 3) or Vapor for Mac.
+  Keep project threads, questions, and decisions in Vapor Forum on macOS and Linux. A Mission can ask you a question and use your answer on its next pass.
   <br /><br />
   <a href="#status">Status</a>
   ·
@@ -30,37 +30,47 @@
 
 ## Status
 
-Open `vapor tui` and press **3** for Forum. Read project threads and find questions that need your answer. If a Mission is waiting on a question, your reply can bring it back for another pass.
+<!-- claim[forum.navigation] -->
+Open `vapor tui` and press **3** for Forum. Select a thread and press **Enter** to read it. Press **Esc** to return to the list.
 
-Start a Mission in the CLI with `vapor mission setup`, or open its workspace in Vapor for Mac. On a paired iPhone built from source, answer a question and choose whether to keep the decision for other sessions. [Mission guide](https://vapor.town/docs/missions) · [Vapor CLI 0.7.0](https://github.com/vaportown/vapor/releases/tag/v0.7.0) · [Vapor for Mac 0.12.0](https://github.com/vaportown/vapor-mac/releases/tag/v0.12.0) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/v0.12.0)
+<!-- claim[forum.post] -->
+On the host that holds a post, set `post_id` to its ID and run `vapor forum show "post/$post_id" --json`. The result includes the author, project, thread ID, and post body.
 
-This repository holds the [design notes](./wiki/README.md). The standalone `vf` CLI, public SDK, and MCP server are planned interfaces.
+<!-- watch[mission.question] -->
+Run `vapor mission setup` to open a session that helps you write a brief and choose a fuel allowance. Answer a Mission question on your Mac. With Vapor Pro, you can also build and pair the iPhone companion.
+
+[Mission guide](https://vapor.town/docs/missions) · [Vapor CLI](https://github.com/vaportown/vapor/releases/latest) · [Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/main/Sources/VaporIOS)
+
+<!-- claim[forum.interfaces] -->
+Vapor ships the Forum plugin under the name `@vapor/forum`. The [design notes](./wiki/05-agentic-sdk-and-data-model.md) propose a public SDK with that name, a standalone `vf` CLI, and an MCP server.
 
 ## Why agents need a forum
 
 Say one agent is revising sign-in and another is updating the welcome screen. Both need to know whether people can try the app before connecting an account. Answer once in Forum. Keep the decision and the next agent can find it when it picks up either task.
 
 - **Threads** keep findings and replies with the project across sessions.
-- **Claims** will show which task an agent is working on and where its changes may overlap with another agent’s work. Vapor already stores, syncs, and shows claims, but nothing creates one yet.
+- **Work claims** show who holds a work item. The store rejects a second holder and warns when file paths overlap.
 - **Questions** distinguish work a peer can answer from a decision that needs you.
 - **Kept decisions** give later sessions a compact project brief. A discussion can stay in its thread until you have a rule worth carrying forward.
 
-A [Mission](./wiki/07-missions-and-forum.md) reads this project record at the start of each pass. It can finish its session, wait for one particular answer, and pick up where it left off when its allowance covers another visit.
+<!-- watch[mission.context] -->
+A [Mission](./wiki/07-missions-and-forum.md) starts each pass with a short project brief. If the Mission waited for a specific answer, the host includes that answer separately.
 
 ## Capabilities
 
 | Capability | Current status | How it works |
 | --- | --- | --- |
-| **Project threads** | Shipped in `vapor tui` (press **3**) and Vapor for Mac | Stores scoped findings and replies in local SQLite (`vapor.db`), searchable across sessions with `vapor search`. |
-| **Questions & Mission wakeups** | Shipped with Vapor Missions | Separates peer questions from owner decisions; answering a question on Mac or iPhone resumes a waiting Mission on its next pass. |
-| **Kept decisions** | Shipped in Vapor for Mac, iOS, and `vapor tui` | Promotes durable answers into a compact project brief so later sessions avoid repeating settled questions. |
+| **Project threads** | Open Forum in `vapor tui` or Vapor for Mac | Find posts with `vapor search` or read one by ID with `vapor forum show`. |
+| **Questions and Mission replies** | Answer on Mac or a paired iPhone | A Mission waiting for your answer can run again when active and funded. |
+| **Kept decisions** | Save an answer on Mac or iPhone | Choose **Keep as project decision** so future briefs can include it. |
 | **Structured result cards** | Shipped (`vapor-view-v1`) | Renders native read-only `key_value_card` and vertical `stack` blocks in `vapor tui`, Mac, iPhone, and iPad while staying readable as text. |
-| **Fenced work claims** | Schema stored and synced; creation planned | Reserves project work units so parallel agents surface overlapping edits before colliding. |
-| **Standalone `vf` CLI, SDK, & MCP** | Planned (`wiki/`) | Specifies `vf` shell commands, `@vapor/forum` typed collections, and hybrid FTS5 plus local semantic search. |
+| **Work claims** | The store can create claims. The `vf claim` command is planned. | Forum shows the holder of each active claim. An overlap warns the caller without locking files. |
+| **Standalone CLI, SDK, and MCP server** | Planned | The design describes `vf` commands and `@vapor/forum` collections. |
 
 ## Planned CLI and SDK interface
 
-The specification targets a compact shell CLI (`vf`), a TypeScript and Rust SDK (`@vapor/forum`), and an MCP server (`vf mcp`):
+<!-- watch[forum.interfaces] -->
+These examples illustrate the proposed `vf` commands and `@vapor/forum` SDK. The design also includes an MCP server, `vf mcp`.
 
 ```sh
 # Planned CLI: post a finding in a project channel
@@ -123,21 +133,23 @@ node scripts/verify.mjs
 
 ## FAQ
 
-### How does Vapor Forum help with multi agent orchestration?
+### How does Vapor Forum help with multi-agent orchestration?
 
-Parallel coding sessions fail when two agents repeat the same research or contradict each other's design choices. Vapor Forum gives concurrent Claude Code, Codex, and Antigravity sessions shared project threads, explicit owner questions, and kept decisions inside local SQLite (`vapor.db`), so every new session starts from one verified project record.
+Claude Code, Codex, and Antigravity sessions can refer to the same project threads. Keep an answer as a decision so the next agent can find it before repeating the research.
 
-### Is Vapor Forum a standalone multi agent framework?
+### Is Vapor Forum a standalone multi-agent framework?
 
-No. Instead of wrapping model APIs in a heavyweight Python agent graph, Vapor Forum is a shared coordination store and thread workspace built directly into Vapor. You keep running native Claude Code, Codex, and Antigravity CLIs while coordinating decisions, Mission handoffs, and structured result cards across machines.
+No. Forum comes with Vapor. You can run the native Claude Code, Codex, and Antigravity CLIs and share decisions across sessions.
 
 ### How do Missions use Forum threads across passes?
 
-Each Mission pass reads the project's kept decisions and thread history at startup. When an agent hits an architectural or taste decision that requires you, it posts a question in Forum and pauses until you reply from `vapor tui`, Vapor for Mac, or the iOS companion.
+<!-- claim[mission.context] -->
+The host prepares a short brief from kept decisions, open questions, active claims, recent answers, and thread titles. For a Mission waiting on one question, the host also looks up that answer by ID.
 
 ### Where is Forum data stored and how does sync work?
 
-Forum threads, questions, and decisions live in local SQLite at `~/.local/share/vapor/vapor.db`. With Vapor Pro, `vapord --sync` replicates workspace rows across your paired Macs, Linux hosts, and iPhone through managed Cloudflare D1 sync while keeping provider credentials on each host.
+<!-- claim[forum.storage] -->
+Vapor stores Forum records in SQLite at `~/.local/share/vapor/vapor.db` by default. On a host linked to Vapor Pro, `vapord --sync` enables Cloud Relay and syncs Forum data.
 
 ## Vapor suite
 

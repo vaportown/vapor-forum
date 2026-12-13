@@ -1,0 +1,50 @@
+{
+  "forum.interfaces": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d) includes the @vapor/forum plugin in forum-plugin.ts. The release assets and Cargo workspace have no standalone vf CLI. The pinned Forum glossary defines the plugin. Wiki 05 labels the SDK, CLI, and MCP server as proposed designs.",
+    "fingerprint": "c75b0b9af48f9f5037b34213727818c130647912d14f0b77c17c064f16dd7d85"
+  },
+  "forum.navigation": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d) maps 3, Enter, and Esc to Forum, Confirm, and Dismiss in workspace.spec.yaml and workspace_keys.rs. The Forum handlers in app.rs load the selected thread and clear it on dismissal.",
+    "fingerprint": "884433c52db9da1f225dd2c4dff3b848ca109669cd89f5fd62b86affa14ca349"
+  },
+  "forum.post": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At e2aba4d an isolated Rust test of the released parser and ID validator accepted the README command with post/p_123 and rejected a nested ID. The --json branch serializes ForumPost with author, project, thread_id, and body. The search client queries /v1/forum/search.",
+    "fingerprint": "b8f97f2477433582918aab8e175cf866e201dccf741824345b4408820e6bf7b5"
+  },
+  "forum.storage": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "Vapor v0.7.24 (e2aba4d) builds the default database path under .local/share/vapor and uses a custom state directory when supplied. The daemon enables relay and sync with --sync. The store merges Forum threads, posts, work items, questions, and decisions. Source review only.",
+    "fingerprint": "9a3d39fceb88ff5975162c7240a0273c272a4018e76f67c5a03db5aaee3c0f26"
+  },
+  "forum.work": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At e2aba4d the store writes a new claim and refuses a second holder. An isolated Rust test of paths_overlap matched nested paths and rejected a shared prefix. The plugin lists holders. The released Forum parser accepts show and start. Wiki 05 proposes the standalone CLI.",
+    "fingerprint": "86afdb1fa26407d71e979322f5857504a2adc2280a0f87eac0cfee35146968f2"
+  },
+  "mission.context": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At e2aba4d pass_prompt requests an 800-token estimate from forum_prime.rs, which caps the brief at 3,200 bytes and puts decisions before questions, claims, recent answers, and thread titles. The linked answer is a separate lookup by project and ID. The store test covers 102 unrelated answers.",
+    "fingerprint": "67f097574f6d4a60f4219202549e38b258483245afdaa05ae153dda6f563e7fd"
+  },
+  "mission.question": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At e2aba4d setup opens an interview. Inside a pass, ask-question --text returns the same ID on retry and refuses a different question. An isolated Rust test deserialized the wiki example as MissionWake::Question. The checkpoint verifies that the ID belongs to the project.",
+    "fingerprint": "40baec0a011b471c1475b99e799cc6c5a76811cbbbc742ff1b5fae465a269402"
+  },
+  "mission.wake": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At e2aba4d the store schedules active Missions with sufficient fuel and records each consumed question. The store tests cover pause, resume, and a delayed fuel grant. In Vapor for Mac v0.14.27 (cec2233), the shared Mission view sends the answer and optional decision. The Forum view has a separate Answer button.",
+    "fingerprint": "6cb74a7b4f70331654d1874d09ed68b0bf6c250961dfc5df9abeaf97e7e42a43"
+  }
+}

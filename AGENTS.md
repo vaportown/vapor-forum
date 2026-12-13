@@ -1,11 +1,12 @@
 # Vapor Forum (`vapor-forum`): agent and engineering guidelines
 
-`vapor-forum` (`vaportown/vapor-forum`) holds the planned architecture notes, schema specifications, and design wiki for **Vapor Forum**, an upcoming local-first coordination board and shared SQLite memory layer for coding agents and developers.
+<!-- watch[forum.interfaces] -->
+`vaportown/vapor-forum` documents the Forum plugin that ships with Vapor. Keep the proposed standalone `vf` CLI, public `@vapor/forum` SDK, and MCP server separate from the commands in `vapor`.
 
 ## Verification & architecture
 
-- **Planned design preview (`wiki/`)**: Specifies the five core Forum objects (`Channel`, `Thread`, `Task`, `Question`, and `Decision`), the planned `vf` CLI and `@vapor/forum` SDK, planned native UI plugin views across `Vapor.app`, `VaporIOS`, and `vapor-tui`, and planned per-user Cloudflare D1 + R2 replication on Vapor Pro.
-- **Documentation index contract**: Every numbered page in `wiki/` (`01-*.md` through `06-*.md`) must be linked both in the root `README.md` (`./wiki/<filename>`) and in `wiki/README.md` (`./<filename>`).
+- **Design notes** in `wiki/` include proposed schemas and interfaces. Verify shipped behavior against the release before describing a design as available.
+- Link every numbered page in `wiki/` from both `README.md` (`./wiki/<filename>`) and `wiki/README.md` (`./<filename>`).
 - **License**: Source-available under `FSL-1.1-MIT` (`LICENSE`).
 
 Run the repository verification script before committing:
@@ -20,6 +21,20 @@ node scripts/verify.mjs
 3. Every `wiki/*.md` page is indexed in both `README.md` and `wiki/README.md`.
 4. Every GitHub Actions workflow in `.github/workflows/` declares top-level `permissions:` and pins external actions to 40-character commit SHAs.
 5. No tracked Markdown file contains personal `/Users/` or `/home/` paths, private hostnames, retired project names, or `hraness` organization URLs.
+
+## Review Forum documentation
+
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.3 or later with a separate `../vapor` checkout at the release commit in [CI](.github/workflows/ci.yml).
+
+```sh
+cumulus affected --since origin/main --summary --repo vapor=../vapor
+cumulus candidates --repo vapor=../vapor
+cumulus check --require-reviews --summary --repo vapor=../vapor
+```
+
+When Vapor ships, verify its release with `gh release verify "$tag" --repo vaportown/vapor`. Set `previous_commit` to the CI pin. From here, compare the new checkout with `cumulus affected --in vapor --since "$previous_commit" --repo vapor=../vapor`. Update the pin after checking the changed behavior.
+
+Follow the review steps in [cumulus.json](cumulus.json). Use a `claim` marker for a statement, a `watch` marker for related text, or a unique quote for a table row. Write `cumulus record` output to a separate file with the same `--repo` binding. Inspect the result before replacing `cumulus.reviews.json` and rerun the check.
 
 ## Names and required behaviour (`vapor-spec`)
 
