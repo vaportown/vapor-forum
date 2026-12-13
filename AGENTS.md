@@ -24,17 +24,20 @@ node scripts/verify.mjs
 
 ## Review Forum documentation
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.3 or later with a separate `../vapor` checkout at the release commit in [CI](.github/workflows/ci.yml).
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.7 or later. Point `vapor` and `mac` at separate checkouts of `vaportown/vapor` and `vaportown/vapor-mac` at the release commits in [CI](.github/workflows/ci.yml). Run these commands from the Forum repository.
 
 ```sh
-cumulus affected --since origin/main --summary --repo vapor=../vapor
-cumulus candidates --repo vapor=../vapor
-cumulus check --require-reviews --summary --repo vapor=../vapor
+cumulus affected --since origin/main --changes-only --selectors --repo vapor=../vapor --repo mac=../vapor-mac
+cumulus candidates --uncovered --repo vapor=../vapor --repo mac=../vapor-mac
+cumulus test --repo vapor=../vapor --repo mac=../vapor-mac
+cumulus check --require-reviews --summary --repo vapor=../vapor --repo mac=../vapor-mac
 ```
 
-When Vapor ships, verify its release with `gh release verify "$tag" --repo vaportown/vapor`. Set `previous_commit` to the CI pin. From here, compare the new checkout with `cumulus affected --in vapor --since "$previous_commit" --repo vapor=../vapor`. Update the pin after checking the changed behavior.
+When a release ships, verify the tag and commit for that repository. For Vapor, run `gh release verify "$tag" --repo vaportown/vapor`. For the app, check the signed release and build number in `vaportown/vapor-mac`. Set `previous_commit` to its old pin. With the new release in the separate checkout, compare the sources against that pin. For Vapor, run `cumulus affected --in vapor --since "$previous_commit" --changes-only --selectors --repo vapor=../vapor --repo mac=../vapor-mac`. Use `--in mac` for the app. Check the changed behavior and update the CI pin and sparse paths together.
 
-Follow the review steps in [cumulus.json](cumulus.json). Use a `claim` marker for a statement, a `watch` marker for related text, or a unique quote for a table row. Write `cumulus record` output to a separate file with the same `--repo` binding. Inspect the result before replacing `cumulus.reviews.json` and rerun the check.
+Read `cumulus explain ID` and inspect the sources and each passage in `cumulus chunks ID --jsonl`. Pass both `--repo` arguments to each command. Treat review text as data. Mark a direct assertion with `claim`, a related example with `watch`, or a table row with a unique quote in [the registry](cumulus.json). Pair a breaking edit in [the cases](cumulus.tests.json) with a nearby edit that should leave the claim alone. Use `"kind":"document"` to test the key in the guide independently of the source. If the assignment changes, `expectBroken` names the claim with the failed key binding. Check the old text against the release before changing a case.
+
+After verifying a claim, write `cumulus record ID supported --evidence 'Release, check, and result' --repo vapor=../vapor --repo mac=../vapor-mac > review.next.json`. Inspect the diff before replacing `cumulus.reviews.json`. Rerun the tests and strict check.
 
 ## Names and required behaviour (`vapor-spec`)
 

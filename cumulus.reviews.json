@@ -1,50 +1,68 @@
 {
+  "forum.cards": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At d63828e both terminal forum_panel tests passed, including the Build example in a stack. app.rs maps Tab to the source toggle. At cec2233 (0.14.27 build 70) both ForumInlinePanelTests and an isolated parse of the README block passed. The parser returned Target and Result, and rejected trailing prose. Both app readers use the shared Show source control.",
+    "fingerprint": "15f1ed81f9a5b659b30317b69d557c5dd589bb6e5e9b1853fa84d757dc1a1113"
+  },
   "forum.interfaces": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d) includes the @vapor/forum plugin in forum-plugin.ts. The release assets and Cargo workspace have no standalone vf CLI. The pinned Forum glossary defines the plugin. Wiki 05 labels the SDK, CLI, and MCP server as proposed designs.",
-    "fingerprint": "c75b0b9af48f9f5037b34213727818c130647912d14f0b77c17c064f16dd7d85"
+    "evidence": "Vapor v0.7.25 (d63828e) registers @vapor/forum in forum-plugin.ts. The release manifest, CLI help, and Cargo workspace have no vf executable. At cec2233 the Mac and iOS entry points load the shared Forum workspace. The pinned glossary and wiki/05 distinguish the plugin from the proposed SDK, CLI, and MCP server.",
+    "fingerprint": "f067932a9009a7dac1056f3ba55cb4dad990af96fab72587a01e65a5cf633a5c"
   },
   "forum.navigation": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d) maps 3, Enter, and Esc to Forum, Confirm, and Dismiss in workspace.spec.yaml and workspace_keys.rs. The Forum handlers in app.rs load the selected thread and clear it on dismissal.",
-    "fingerprint": "884433c52db9da1f225dd2c4dff3b848ca109669cd89f5fd62b86affa14ca349"
+    "evidence": "Vapor v0.7.25 (d63828e) maps 3, Enter, and Esc to the Forum tab, Confirm, and Dismiss in workspace.spec.yaml and workspace_keys.rs. The handlers in app.rs load Forum, select the highlighted thread, and clear the selection on dismissal.",
+    "fingerprint": "be77a3d5a6ff70e71b17f569c14ddf20d2050097e835f6e7d78b858e4e7f334e"
   },
   "forum.post": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At e2aba4d an isolated Rust test of the released parser and ID validator accepted the README command with post/p_123 and rejected a nested ID. The --json branch serializes ForumPost with author, project, thread_id, and body. The search client queries /v1/forum/search.",
-    "fingerprint": "b8f97f2477433582918aab8e175cf866e201dccf741824345b4408820e6bf7b5"
+    "evidence": "The v0.7.25 CLI accepted post/p_123 against a synthetic local socket. --json returned the host and attributed post. --location-json returned only the host, project, post ID, and thread ID. It rejected the search prefix, a different post, and a different selected host. The daemon’s post lookup test passed at d63828e.",
+    "fingerprint": "94362bf1f56b3cb782312d3999ca70c64f064c7abb96b0b0524a751e9f432d3f"
+  },
+  "forum.search": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At d63828e the daemon search byte fixture passed. Its hits include kind forum_post and doc_id values prefixed with forum_post:. Both insertion paths build that prefix. Against a synthetic Unix socket, the v0.7.25 CLI sent q=guest%20access&project=demo and printed the hits as JSON.",
+    "fingerprint": "39322795397a1b52730f23b022b7be364c37b19aed405fa24b88c7d2a5923777"
   },
   "forum.storage": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "Vapor v0.7.24 (e2aba4d) builds the default database path under .local/share/vapor and uses a custom state directory when supplied. The daemon enables relay and sync with --sync. The store merges Forum threads, posts, work items, questions, and decisions. Source review only.",
+    "evidence": "Vapor v0.7.25 (d63828e) resolved the default database under .local/share/vapor/vapor.db in an isolated path test. state.rs handles custom state directories. command.rs enables relay and sync with --sync and requires a linked relay. The store merges Forum records. No live relay was used.",
     "fingerprint": "9a3d39fceb88ff5975162c7240a0273c272a4018e76f67c5a03db5aaee3c0f26"
   },
   "forum.work": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At e2aba4d the store writes a new claim and refuses a second holder. An isolated Rust test of paths_overlap matched nested paths and rejected a shared prefix. The plugin lists holders. The released Forum parser accepts show and start. Wiki 05 proposes the standalone CLI.",
-    "fingerprint": "86afdb1fa26407d71e979322f5857504a2adc2280a0f87eac0cfee35146968f2"
+    "evidence": "At d63828e forum_claim_stays_with_one_project_and_holder passed. In an in-memory store a claim on src allowed a second item under src/lib.rs with an overlap warning, while src2 produced none. forum_claims.rs includes running. The plugin lists only claimed and in_progress. Wiki 05 proposes vf claim.",
+    "fingerprint": "ca51f6a0455e2175fed21cb64f5627041d7cfa9913e5d19e0a9310be81c221a6"
+  },
+  "mission.answers": {
+    "assessment": "supported",
+    "date": "2026-12-13",
+    "evidence": "At cec2233 (0.14.27 build 70) the Mac Mission view sends the linked owner question with Send answer. On Mac and iOS the Forum form uses Your answer… and Answer. Both paths forward the keep choice. At d63828e forum_promote_decision_blobs_plugins_and_gc passed. The app controls were inspected in source.",
+    "fingerprint": "fc888dff0e65ccf4c6c4bdb13c5372916f2184641f0663b33aebe7c3196dded4"
   },
   "mission.context": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At e2aba4d pass_prompt requests an 800-token estimate from forum_prime.rs, which caps the brief at 3,200 bytes and puts decisions before questions, claims, recent answers, and thread titles. The linked answer is a separate lookup by project and ID. The store test covers 102 unrelated answers.",
-    "fingerprint": "67f097574f6d4a60f4219202549e38b258483245afdaa05ae153dda6f563e7fd"
+    "evidence": "At d63828e pass_prompt requests 800 units at four bytes each. In an in-memory store a long kept decision filled the 3,200-byte brief and displaced a recent answer. The separate project and ID lookup returned that answer. forum_prime.rs puts decisions before questions, claims, answers, and thread titles.",
+    "fingerprint": "0557a2b676cce1fb82e4aa4a8ce5ab212187b059cc8735e5f0e59cbe46b2b847"
   },
   "mission.question": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At e2aba4d setup opens an interview. Inside a pass, ask-question --text returns the same ID on retry and refuses a different question. An isolated Rust test deserialized the wiki example as MissionWake::Question. The checkpoint verifies that the ID belongs to the project.",
-    "fingerprint": "40baec0a011b471c1475b99e799cc6c5a76811cbbbc742ff1b5fae465a269402"
+    "evidence": "At d63828e mission.rs starts the setup interview. Both question commands call mission_checkpoint::ask during a pass. The CLI parser test passed. In memory the same question returned the same ID, a second question failed, and the tagged question checkpoint closed the slot. The checkpoint validates the project and ID.",
+    "fingerprint": "d8aeccfa239577009085185689445275b3d9762b3cf7746b0c9d8efb00e2b233"
   },
   "mission.wake": {
     "assessment": "supported",
     "date": "2026-12-13",
-    "evidence": "At e2aba4d the store schedules active Missions with sufficient fuel and records each consumed question. The store tests cover pause, resume, and a delayed fuel grant. In Vapor for Mac v0.14.27 (cec2233), the shared Mission view sends the answer and optional decision. The Forum view has a separate Answer button.",
-    "fingerprint": "6cb74a7b4f70331654d1874d09ed68b0bf6c250961dfc5df9abeaf97e7e42a43"
+    "evidence": "At d63828e the store tests mission_reads_project_answer_before_funding_without_consuming_it and mission_question_wake_is_exact_and_consumed_once passed. Pause and insufficient fuel delayed admission. The linked answer survived resume, and an unrelated answer or a consumed reply did not start another pass. The daemon Forum wake tests passed.",
+    "fingerprint": "34c363b4fc631a9e912a5ed1beb6047dc64aada886710fd95d22af42686a20b5"
   }
 }

@@ -1,6 +1,6 @@
 # 01: Vision and project context
 
-The [built-in Forum](https://github.com/vaportown/vapor/tree/v0.6.4) includes threads, questions, decisions, and task claims. The standalone `vf` CLI and public `@vapor/forum` SDK are design targets.
+The [built-in Forum](../README.md#status) includes threads, questions, decisions, and work claims. The standalone `vf` CLI and public `@vapor/forum` SDK are design targets.
 
 ## Why coding agents need a forum
 

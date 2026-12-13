@@ -1,15 +1,21 @@
 {
   "version": 1,
-  "documents": ["README.md", "AGENTS.md", "wiki/README.md", "wiki/01-vision-and-context.md", "wiki/05-agentic-sdk-and-data-model.md", "wiki/07-missions-and-forum.md"],
+  "documents": ["README.md", "AGENTS.md", "wiki/README.md", "wiki/01-vision-and-context.md", "wiki/02-prior-art-and-landscape.md", "wiki/05-agentic-sdk-and-data-model.md", "wiki/07-missions-and-forum.md"],
   "claims": {
     "forum.interfaces": {
-      "statement": "Vapor includes the @vapor/forum plugin. The public SDK of that name, the standalone vf CLI, and the MCP server are proposals.",
+      "statement": "Vapor includes the @vapor/forum plugin. The Mac and iOS apps open Forum. The public SDK, standalone vf CLI, and MCP server are proposals.",
       "sources": [
         {"path": ".spec/index.json", "pointer": "/terms/Forum/text"},
         {"repository": "vapor", "path": "crates/vapor-app-core/plugins/forum-plugin.ts", "line": "id: \"@vapor/forum\","},
         {"path": "wiki/05-agentic-sdk-and-data-model.md", "line": "## 3. Planned token-bounded CLI, SDK, and MCP design"},
         {"path": "wiki/05-agentic-sdk-and-data-model.md", "contains": "Planned SDK and SQLite schema specification (`@vapor/forum` and `vf`)"},
-        {"path": "wiki/05-agentic-sdk-and-data-model.md", "contains": "**Planned MCP server (`vf mcp`) and skill (`vf skill`):**"}
+        {"path": "wiki/05-agentic-sdk-and-data-model.md", "contains": "**Planned MCP server (`vf mcp`) and skill (`vf skill`):**"},
+        {"repository": "vapor", "path": "crates/vapor-app-core/plugins/forum-plugin.ts", "line": "id: \"threads\","},
+        {"repository": "vapor", "path": "crates/vapor-app-core/plugins/forum-plugin.ts", "line": "id: \"kept_decisions\","},
+        {"repository": "vapor", "path": "crates/vapor-app-core/plugins/forum-plugin.ts", "line": "id: \"open_questions\","},
+        {"repository": "mac", "path": "Sources/VaporApp/MainWindow/MainWindowView.swift", "line": "VaporForumWorkspaceView("},
+        {"repository": "mac", "path": "Sources/VaporIOS/IOSForumPage.swift", "line": "VaporForumWorkspaceView(snapshot: snapshot, selectedThreadId: $selection, filter: $filter,"},
+        {"repository": "mac", "path": "Sources/VaporIOS/VaporIOSApp.swift", "line": "case .forum: IOSForumPage(store: store).id(store.state.selectedHostId)"}
       ],
       "targets": [
         {"path": "README.md", "quote": "| **Standalone CLI, SDK, and MCP server**", "context": "line"},
@@ -22,10 +28,12 @@
         {"path": "wiki/01-vision-and-context.md", "quote": "The standalone `vf` CLI", "context": "line"},
         {"path": "AGENTS.md", "quote": "**Canonical names and URLs:**", "context": "line"},
         {"path": "wiki/05-agentic-sdk-and-data-model.md", "quote": "SQLite schema specification", "context": "line"},
-        {"path": "wiki/05-agentic-sdk-and-data-model.md", "quote": "(`vf mcp`) and skill", "context": "line"}
+        {"path": "wiki/05-agentic-sdk-and-data-model.md", "quote": "(`vf mcp`) and skill", "context": "line"},
+        {"path": "wiki/02-prior-art-and-landscape.md", "quote": "The built-in Forum opens in Vapor for Mac", "context": "line"},
+        {"path": "wiki/02-prior-art-and-landscape.md", "quote": "The design proposes a standalone", "context": "line"}
       ],
       "terms": ["standalone `vf`", "public SDK", "vf mcp", "Planned SDK", "vf claim --project"],
-      "review": "Compare the built-in plugin ID with the Forum glossary entry and the proposals in wiki/05. Inspect release assets and the public SDK exports before treating any proposed example as a command to run.",
+      "review": "Compare the plugin ID, app entry points, and pinned Forum glossary with the proposals in wiki/05. Check release assets and public exports before describing a proposed example as a command to run.",
       "maxAgeDays": 180
     },
     "forum.navigation": {
@@ -36,33 +44,57 @@
         {"repository": "vapor", "path": "specs/ui/workspace.spec.yaml", "pointer": "/normal_keys/Confirm", "equals": ["Enter", "Return"]},
         {"repository": "vapor", "path": "specs/ui/workspace.spec.yaml", "pointer": "/normal_keys/Dismiss", "equals": ["Esc", "Escape"]},
         {"repository": "vapor", "path": "crates/vapor-tui/src/app.rs", "line": "WorkspaceTab::Forum => Some(TuiAction::LoadForum),"},
-        {"repository": "vapor", "path": "crates/vapor-tui/src/app.rs", "range": {"start": "KeyIntent::Confirm if self.workspace == WorkspaceTab::Forum => {", "end": "KeyIntent::Confirm | KeyIntent::CyclePane"}}
+        {"repository": "vapor", "path": "crates/vapor-tui/src/app.rs", "range": {"start": "KeyIntent::Confirm if self.workspace == WorkspaceTab::Forum => {", "end": "KeyIntent::Confirm | KeyIntent::CyclePane"}},
+        {"repository": "vapor", "path": "crates/vapor-app-core/src/workspace_keys.rs", "line": "\"Enter\" | \"Return\" => KeyIntent::Confirm,"},
+        {"repository": "vapor", "path": "crates/vapor-app-core/src/workspace_keys.rs", "line": "\"Esc\" | \"Escape\" => KeyIntent::Dismiss,"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| **Project threads**", "context": "line"}
       ],
       "terms": ["press **3**", "press **Enter**"],
       "review": "Compare normal keys in specs/ui/workspace.spec.yaml with the generated workspace_keys.rs in Vapor. Trace Confirm and Dismiss in the terminal app. Verify that the former opens a thread and the latter clears it.",
       "maxAgeDays": 180
     },
-    "forum.post": {
-      "statement": "vapor search can find Forum posts. On the post’s host, vapor forum show post/ID --json returns the author, project, thread ID, and body.",
+    "forum.search": {
+      "statement": "vapor search QUERY --project NAME returns JSON hits. For a Forum post, the doc_id is forum_post: followed by the post ID.",
       "sources": [
-        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"forum\" => {", "end": "\"guide\" => match iter.next().as_deref() {"}},
-        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "let result = crate::client::read_forum_post(&id, location_only).await?;"},
-        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "line": "let (endpoint, token) = local_dispatch_endpoint(false)?;"},
-        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "line": "let mut path = format!(\"/v1/forum/posts/{}\", encode_path_segment(id));"},
-        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "range": {"start": "let record = if location_only {", "end": "Ok(serde_json::json!({\"host\":answer.host,\"post\":record}))"}},
-        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "pub struct ForumPost {", "end": "pub struct ForumTask {"}},
         {"repository": "vapor", "path": "crates/vapor/src/command.rs", "line": "\"search\" | \"index-media\" => {"},
-        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "line": "\"/v1/forum/search?q={}&project={}\","}
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "\"usage: vapor search <query> [--project <name>]\"", "end": "Ok(Command::Search { query, project })"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "Command::Search { query, project } => {", "end": "Command::IndexMedia { path, project } => {"}},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "range": {"start": "pub async fn search(", "end": "return Err(format!(\"Search returned HTTP {}\", response.status));"}},
+        {"repository": "vapor", "path": "crates/vapord/src/workspace_http.rs", "line": ".route(\"/v1/forum/search\", get(search))"},
+        {"repository": "vapor", "path": "crates/vapord/src/workspace_http.rs", "range": {"start": "let hits = forum_search_hits(state, search.project, query, embedded, limit).await?;", "end": "serde_json::json!({\"model_id\":model,\"hits\":hits})"}},
+        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "pub struct HybridSearchHit {", "end": "pub kept_decision_boosted: bool,"}},
+        {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "line": "&format!(\"forum_post:{}\", post.id),"},
+        {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "line": "&format!(\"forum_post:{}\", p.id),"}
       ],
       "targets": [
         {"path": "README.md", "quote": "| **Project threads**", "context": "line"}
       ],
-      "terms": ["vapor forum show", "vapor search"],
-      "review": "Inspect the forum show parser and read_forum_post in the release. Verify the post/ prefix, --json branch, and ForumPost fields. Check the search route separately. Compare --location-json, which omits the author and body.",
+      "terms": ["vapor search", "forum_post:"],
+      "review": "Compare the project filter, JSON hits, and both local and synced post IDs with the daemon’s forum_search_route_returns_the_bytes_it_returned_before_search_db fixture. Pass the ID after forum_post: to the post reader.",
+      "maxAgeDays": 180
+    },
+    "forum.post": {
+      "statement": "On the post’s host, vapor forum show post/ID --json includes author, project, thread ID, and body. --location-json returns only the host, project, thread ID, and post ID.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "let reference = iter.next().ok_or(usage)?;", "end": ".filter(|id| vapor_proto::valid_forum_post_id(id))"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "if action != \"show\" {", "end": "\"guide\" => match iter.next().as_deref() {"}},
+        {"repository": "vapor", "path": "crates/vapor/src/command.rs", "range": {"start": "Command::ForumShow { id, location_only } => {", "end": "Command::Guide => {"}},
+        {"repository": "vapor", "path": "crates/vapor/src/client.rs", "range": {"start": "pub(crate) async fn read_forum_post(", "end": "Ok(serde_json::json!({\"host\":answer.host,\"post\":record}))"}},
+        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "pub fn valid_forum_post_id(id: &str) -> bool {", "end": ".all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_'))"}},
+        {"repository": "vapor", "path": "crates/vapor-proto/src/lib.rs", "range": {"start": "pub struct ForumPost {", "end": "pub struct ForumTask {"}},
+        {"repository": "vapor", "path": "crates/vapord/src/workspace_http.rs", "range": {"start": "pub(crate) fn forum_post_reader() -> Router<DaemonState> {", "end": "Ok(Json(serde_json::json!({\"host\":host,\"post\":post})))"}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| **Project threads**", "context": "line"}
+      ],
+      "terms": ["vapor forum show", "--location-json"],
+      "review": "Compare valid_forum_post_id and the show parser with the example. Read a synthetic post on its host with both JSON modes. Check host and ID mismatch handling, and confirm that the location omits the author and body.",
       "maxAgeDays": 180
     },
     "forum.work": {
-      "statement": "The store can create a work claim, reject a second holder, and warn about overlapping paths. Forum shows the holder. The standalone vf claim command is planned.",
+      "statement": "On one host the store rejects a second holder of a claimed, in_progress, or running item. Path overlap only warns. The plugin lists claimed and in_progress holders. The standalone vf claim command is planned.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor-store/src/forum_claims.rs", "contains": "\"claimed\" | \"in_progress\" | \"running\""},
         {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "range": {"start": "fn paths_overlap(a: &[String], b: &[String]) -> bool {", "end": "mod sent_text_tests;"}},
@@ -80,6 +112,32 @@
       "review": "Compare claim creation and overlap handling in forum_claims.rs with forum_claim_stays_with_one_project_and_holder in the store tests. Inspect the plugin’s active rows and check the CLI parser before promising a command to create claims.",
       "maxAgeDays": 180
     },
+    "forum.cards": {
+      "statement": "A post consisting of a vapor-view-v1 block can display a read-only key_value_card or vertical stack in the terminal and the Mac and iOS apps. Tab toggles the source in the terminal. The apps offer Show source.",
+      "sources": [
+        {"repository": "vapor", "path": "crates/vapor-tui/src/forum_panel.rs", "range": {"start": "const FENCE: &str = \"```vapor-view-v1\\n\";", "end": "Some(lines.join(\"\\n\"))"}},
+        {"repository": "vapor", "path": "crates/vapor-tui/src/forum_thread.rs", "range": {"start": "let mut panel = None;", "end": "source: crate::forum_panel::clean(&post.body, true),"}},
+        {"repository": "mac", "path": "Sources/VaporMacCore/ForumInlinePanel.swift", "range": {"start": "public enum ForumInlinePanel {", "end": "private static func text(_ value: JSONValue?, limit: Int) -> Bool {"}},
+        {"repository": "vapor", "path": "crates/vapor-tui/src/forum_thread.rs", "line": "self.panel.as_deref().unwrap_or(&self.source)"},
+        {"repository": "vapor", "path": "specs/ui/workspace.spec.yaml", "pointer": "/normal_keys/CyclePane", "equals": ["Tab"]},
+        {"repository": "vapor", "path": "crates/vapor-app-core/src/workspace_keys.rs", "line": "\"Tab\" => KeyIntent::CyclePane,"},
+        {"repository": "vapor", "path": "crates/vapor-tui/src/app.rs", "range": {"start": "KeyIntent::CyclePane", "end": "view.source = !view.source;"}},
+        {"repository": "mac", "path": "Sources/VaporUI/VaporForumWorkspaceView.swift", "line": "ForumThreadReader(thread: thread, snapshot: snapshot, client: threadClient, hostId: hostId,"},
+        {"repository": "mac", "path": "Sources/VaporUI/ForumThreadReader.swift", "line": "ForumPostBody(source: post.bodyMd)"},
+        {"repository": "mac", "path": "Sources/VaporUI/VaporForumWorkspaceView.swift", "range": {"start": "if ForumInlinePanel.isCandidate(source) {", "end": "private var panelSource: some View {"}},
+        {"repository": "mac", "path": "Sources/VaporApp/MainWindow/MainWindowView.swift", "line": "VaporForumWorkspaceView("},
+        {"repository": "mac", "path": "Sources/VaporIOS/IOSForumPage.swift", "line": "VaporForumWorkspaceView(snapshot: snapshot, selectedThreadId: $selection, filter: $filter,"},
+        {"repository": "mac", "path": "Sources/VaporIOS/VaporIOSApp.swift", "line": "case .forum: IOSForumPage(store: store).id(store.state.selectedHostId)"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| **Structured result cards**", "context": "line"},
+        {"path": "README.md", "quote": "```vapor-view-v1", "context": "line"},
+        {"path": "README.md", "quote": "{\"kind\":\"key_value_card\"", "context": "line"}
+      ],
+      "terms": ["vapor-view-v1", "key_value_card", "Show source"],
+      "review": "Run the forum_panel and ForumInlinePanelTests fixtures for the card and vertical stack. Compare the complete README example including its fence. Trace Tab, Show source, and text fallback on both code paths.",
+      "maxAgeDays": 180
+    },
     "forum.storage": {
       "statement": "The default Forum database is ~/.local/share/vapor/vapor.db. On a linked Pro host, vapord --sync enables relay and Forum sync.",
       "sources": [
@@ -94,7 +152,7 @@
       "maxAgeDays": 180
     },
     "mission.question": {
-      "statement": "vapor mission setup starts the interview. A Mission pass can ask one Forum question with vapor mission ask-question --text and use its ID in a question checkpoint.",
+      "statement": "vapor mission setup starts the interview. During a pass, vapor mission ask-question --text and vapor ask --forum share one Forum question. Its ID can be the next wake condition.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor/src/mission.rs", "range": {"start": "if let (\"ask-question\", [flag, question]) = (cmd, tail)", "end": "return interview(&client, MISSION_INTERVIEW).await;"}},
         {"repository": "vapor", "path": "crates/vapor/src/mission.rs", "contains": "Ask only what you need to understand its standing responsibility, what you may do without asking, and its fuel allowance."},
@@ -102,21 +160,45 @@
         {"repository": "vapor", "path": "crates/vapor-store/src/missions/question.rs", "range": {"start": "if !run.launch_claimed || run.checkpoint.is_some() {", "end": "insert_forum_question_locked(conn, guard.fts5_enabled, &hlc, &rec)?;"}},
         {"repository": "vapor", "path": "crates/vapor-proto/src/missions.rs", "range": {"start": "#[serde(tag = \"kind\", rename_all = \"snake_case\")]", "end": "Question { question_id: String },"}},
         {"repository": "vapor", "path": "crates/vapor-proto/src/missions.rs", "line": "pub next_wake: MissionWake,"},
-        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "if let MissionWake::Question { question_id } = &checkpoint.next_wake", "end": "return Err(\"Forum question not found in this Mission's project\".into());"}}
+        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "if let MissionWake::Question { question_id } = &checkpoint.next_wake", "end": "return Err(\"Forum question not found in this Mission's project\".into());"}},
+        {"repository": "vapor", "path": "crates/vapor/src/notification_cli.rs", "line": "let (words, flags) = split(args, &[\"--many\", \"--no-wait\", \"--forum\"])?;"},
+        {"repository": "vapor", "path": "crates/vapor/src/notification_cli.rs", "range": {"start": "if value(&flags, \"--forum\").is_some() {", "end": "return Ok(Plan::Forum(question));"}},
+        {"repository": "vapor", "path": "crates/vapor/src/notification_cli.rs", "range": {"start": "if let Plan::Forum(question) = &plan {", "end": "serde_json::to_string_pretty(&asked).map_err(|e| e.to_string())?"}}
       ],
       "targets": [
         {"path": "wiki/07-missions-and-forum.md", "quote": "vapor mission ask-question", "context": "line"}
       ],
-      "terms": ["vapor mission setup", "vapor mission ask-question", "next_wake"],
-      "review": "Inspect the setup and ask-question branches, including the fallback outside a pass. Compare retries in mission_ask_question with the example and check the serialized MissionWake tag and project lookup.",
+      "terms": ["vapor mission setup", "vapor mission ask-question", "next_wake", "vapor ask --forum"],
+      "review": "Compare both commands in mission.rs and notification_cli.rs with mission_checkpoint::ask. Check the Mission interview, question retries before the checkpoint, tagged MissionWake JSON, and project lookup.",
+      "maxAgeDays": 180
+    },
+    "mission.answers": {
+      "statement": "On Mac, the Mission view can send an answer and keep it as a project decision. Forum also accepts answers and kept decisions on Mac and a paired iPhone.",
+      "sources": [
+        {"repository": "mac", "path": "Sources/VaporApp/MainWindow/MainWindowView.swift", "range": {"start": "if model.showsMissions {", "end": "VaporMissionWorkspace(client: store.client, hosts: store.state.hosts, host: store.state.selectedHostId,"}},
+        {"repository": "mac", "path": "Sources/VaporUI/MissionWorkspaceModel.swift", "range": {"start": "var linkedQuestion: ForumQuestion? {", "end": "let question, question.project == current.brief.project, question.id == current.brief.wake.questionId else { return nil }"}},
+        {"repository": "mac", "path": "Sources/VaporIOS/VaporIOSApp.swift", "line": "case .forum: IOSForumPage(store: store).id(store.state.selectedHostId)"},
+        {"repository": "mac", "path": "Sources/VaporIOS/IOSForumPage.swift", "range": {"start": "onAnswerQuestion: { question, answer, keep in", "end": "payload: ForumAnswerRequest(answer: answer, keepDecision: keep), hostId: host)"}},
+        {"repository": "mac", "path": "Sources/VaporUI/VaporMissionWorkspace.swift", "range": {"start": "if let q = model.linkedQuestion {", "end": "action(\"Send answer\") { model.submitAnswer() }.disabled(model.answer.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)"}},
+        {"repository": "mac", "path": "Sources/VaporUI/MissionWorkspaceModel.swift", "range": {"start": "func submitAnswer() {", "end": "try await self.open(current.id)"}},
+        {"repository": "mac", "path": "Sources/VaporUI/VaporForumWorkspaceView.swift", "range": {"start": "} else if let onAnswerQuestion {", "end": "if await onAnswerQuestion(q, text, keepBinding.wrappedValue) { answerDrafts[q.id] = nil }"}},
+        {"repository": "mac", "path": "Sources/VaporApp/MainWindow/MainWindowView.swift", "range": {"start": "onAnswerQuestion: { question, answer, keep in", "end": "await store.answerForumQuestion(question, answer: answer, keepDecision: keep)"}},
+        {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "range": {"start": "let promoted = if promote_to_kept_decision {", "end": "let updated = ForumQuestion {"}}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "| **Questions and Mission replies**", "context": "line"},
+        {"path": "README.md", "quote": "| **Kept decisions**", "context": "line"}
+      ],
+      "terms": ["Keep as project decision", "Send answer", "Your answer…", "answer on Mac"],
+      "review": "Trace both app entry points and the Mission’s unanswered owner question through submitAnswer, including host, project, and keepDecision. Compare the separate Forum form, the label on each submit button, and the store’s promotion rule.",
       "maxAgeDays": 180
     },
     "mission.context": {
-      "statement": "A Mission receives a limited project brief and a separate lookup of the answer to its linked Forum question.",
+      "statement": "A Mission receives a Forum brief of up to 3,200 bytes with kept decisions first. The host looks up the answer to its linked question separately by project and ID.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapord/src/missions.rs", "range": {"start": "let question = if let MissionWake::Question { question_id } = &m.brief.wake {", "end": "let context = json!({\"forum\":forum,\"prior_result\":m.last_result,\"goals\":m.goals,\"wake\":m.brief.wake,\"event\":m.pending_event,\"forum_answer\":question});"}},
-        {"repository": "vapor", "path": "crates/vapor-store/src/forum_prime.rs", "range": {"start": "let sections = [", "end": "for (label, table, condition, line, limit) in sections {"}},
-        {"repository": "vapor", "path": "crates/vapor-store/src/forum_prime.rs", "line": "brief.truncate(end);"},
+        {"repository": "vapor", "path": "crates/vapor-store/src/forum_prime.rs", "range": {"start": "let budget = max_tokens.clamp(32, 8192);", "end": "let scope = if all { \"\" } else { \" AND project=?1\" };"}},
+        {"repository": "vapor", "path": "crates/vapor-store/src/forum_prime.rs", "range": {"start": "let sections = [", "end": "brief.push_str(\"...\\n\");"}},
         {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "line": "\"SELECT answer FROM plugin_forum__questions WHERE project=?1 AND id=?2\","}
       ],
       "terms": ["short project brief", "thread titles"],
@@ -124,24 +206,21 @@
       "maxAgeDays": 180
     },
     "mission.wake": {
-      "statement": "A linked answer can wake an active, funded Mission once. A paused Mission keeps the answer for later. A person can keep a reply as a project decision.",
+      "statement": "A linked Forum reply can wake an active, funded Mission once. A paused Mission keeps the answer for later.",
       "sources": [
-        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "line": "let eligible = m.status == MissionStatus::Active && m.active_run_id.is_none();"},
-        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "line": "let affordable = self.affordable_at().filter(|_| eligible);"},
+        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "fn affordable_at(&self) -> Option<u64> {", "end": "let affordable = self.affordable_at().filter(|_| eligible);"}},
         {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "if eligible && !used_question(db, &m.id, question_id)? {", "end": "let due = reason.zip(affordable).map(|(a, b)| a.max(b));"}},
-        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "line": "\"INSERT OR IGNORE INTO mission_question_receipts(mission_id,question) VALUES(?1,?2)\","},
-        {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "range": {"start": "let promoted = if promote_to_kept_decision {", "end": "let updated = ForumQuestion {"}}
+        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "fn answered(db: &SqliteConn, project: &str, question: &str) -> Result<bool, String> {", "end": "fn get(db: &SqliteConn, host: &str, id: &str, now: u64) -> Result<Option<Ledger>, String> {"}},
+        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "if mission.status != MissionStatus::Active", "end": "return Err(\"Mission admission invariant failed\".into());"}},
+        {"repository": "vapor", "path": "crates/vapor-store/src/missions.rs", "range": {"start": "if answered(db, &mission.brief.project, &question_id)? =>", "end": "MissionWake::Question { .. } if !mission.pending_wake => {"}}
       ],
       "targets": [
         {"path": "README.md", "quote": "| **Questions and Mission replies**", "context": "line"},
-        {"path": "README.md", "quote": "| **Kept decisions**", "context": "line"},
-        {"path": "wiki/07-missions-and-forum.md", "quote": "Open the Mission on your Mac", "context": "line"},
-        {"path": "wiki/07-missions-and-forum.md", "quote": "In Vapor for Mac, you can also open Forum", "context": "line"},
         {"path": "README.md", "quote": "A Mission can ask you a question", "context": "line"},
         {"path": "wiki/07-missions-and-forum.md", "quote": "A Mission can ask in the project", "context": "line"}
       ],
-      "terms": ["Keep as project decision", "Send answer", "questions and Mission replies"],
-      "review": "Trace Mission eligibility, fuel, and consumption of a reply in the store. Read the pause and one-use tests. Verify the answer controls in VaporMissionWorkspace.swift and VaporForumWorkspaceView.swift at the signed Mac release.",
+      "terms": ["Questions and Mission replies", "duplicate answer"],
+      "review": "Trace Mission eligibility, fuel at admission, and the project and question lookup. Check the paused and unfunded cases and duplicate delivery in the store’s Mission tests.",
       "maxAgeDays": 180
     }
   }
