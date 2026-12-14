@@ -73,8 +73,14 @@
   },
   "review.commands": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "With Vapor 9cbb130 and Mac b74be10, Cumulus 0.9.0 and 0.9.1 ran 123 cases and accepted the reviews. Adding a weekday to the retry instructions reopened forum.timed and failed the required review. The source filter omitted that edit.",
-    "fingerprint": "b35056ef3b77077bc327b3b875fc7d3fc877d47999bb89c1bd82e78da7cbd12f"
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.13.0 matched 27 Vapor paths at 9cbb130 and eight Mac paths at b74be10. Limiting retries to Monday reopened forum.timed and failed the required review while all 134 cases passed. Both release comparisons stayed quiet.",
+    "fingerprint": "d0365f5f20dedd95f4d806a4d42a9aa189cd2c1144d8a81bbf0b03cf325d1433"
+  },
+  "review.spec": {
+    "assessment": "supported",
+    "date": "2026-12-14",
+    "evidence": "Cumulus 0.13.0 showed forum.hold.single as proposed at 4545ec6b1b. The native pin check and ci-check.sh passed. With only the lock commit changed to 96dcc8ce55, the local checksum passed and both pin checks rejected the index. Removing one retired name in a copy lowered only its count from 14 to 13.",
+    "fingerprint": "b4af3989661a5c16130a9bb6b2dbc4d29c0e1c1661d90725f8f8d810ff2f34dd"
   }
 }
