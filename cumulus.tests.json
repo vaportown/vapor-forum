@@ -887,6 +887,69 @@
       "expect": ["review.spec"],
       "expectBroken": ["review.spec"]
     },
+    "spec.ci-remove": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - name: Check names and citations against the pinned spec\n        uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08\n",
+      "after": "",
+      "expect": ["review.spec"],
+      "expectBroken": ["review.spec"]
+    },
+    "spec.ci-repin": {
+      "path": ".github/workflows/ci.yml",
+      "before": "vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619",
+      "after": "vapor-spec@main",
+      "expect": ["review.spec"],
+      "expectBroken": ["review.spec"]
+    },
+    "spec.ci-skip": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - uses: actions/setup-node@",
+      "after": "        if: false\n      - uses: actions/setup-node@",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-ignore": {
+      "path": ".github/workflows/ci.yml",
+      "before": "      - uses: actions/setup-node@",
+      "after": "        continue-on-error: true\n      - uses: actions/setup-node@",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-job": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  verify:\n",
+      "after": "  verify:\n    if: false\n",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-trigger": {
+      "path": ".github/workflows/ci.yml",
+      "before": "  pull_request:",
+      "after": "  pull_request:\n    paths: [\"README.md\"]",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "node-version: \"24\"",
+      "after": "node-version: \"22\"",
+      "expect": [],
+      "expectBroken": []
+    },
+    "spec.lock-commit": {
+      "path": ".spec/lock.json",
+      "pointer": "/commit",
+      "value": "96dcc8ce55fc678467c1c36bbda4721e118981eb",
+      "expect": ["review.spec"],
+      "expectBroken": []
+    },
+    "spec.lock-date": {
+      "path": ".spec/lock.json",
+      "pointer": "/date",
+      "value": "2026-01-01",
+      "expect": [],
+      "expectBroken": []
+    },
     "spec.status": {
       "path": ".spec/index.json",
       "pointer": "/statements/forum.hold.single/status",

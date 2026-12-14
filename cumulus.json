@@ -271,18 +271,21 @@
       "maxAgeDays": 180
     },
     "review.spec": {
-      "statement": "The pinned proposal limits each post to one holder. The native check compares the local index with the locked commit. The pre-push check runs that commit’s checker.",
+      "statement": "The pinned proposal limits each post to one holder. The native check compares the local index with the locked commit. CI and the pre-push check run that commit’s checker.",
       "sources": [
         {"path": ".spec/index.json", "pointer": "/statements/forum.hold.single/status", "equals": "proposed"},
         {"path": ".spec/index.json", "pointer": "/statements/forum.hold.single/text"},
-        {"path": ".github/workflows/ci.yml", "contains": "uses: vaportown/vapor-spec@"}
+        {"path": ".spec/lock.json", "pointer": "/commit"},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "pull_request:", "end": "workflow_dispatch:"}},
+        {"path": ".github/workflows/ci.yml", "range": {"start": "verify:", "end": "- uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0"}},
+        {"path": ".github/workflows/ci.yml", "line": "uses: vaportown/vapor-spec@4545ec6b1b192fe811a389765d75593b23bbc619 # main 2026-12-08"}
       ],
       "targets": [
         {"path": "AGENTS.md", "quote": "CI runs the spec check", "context": "line"},
         {"path": "AGENTS.md", "quote": "After a change removes uses of a retired name", "context": "line"}
       ],
       "maxAgeDays": 180,
-      "review": "Read the pinned statement and its status. Run both checks against a trusted clone. In a disposable copy, change only the locked commit to one with another index. Confirm both checks reject the mismatch."
+      "review": "Read the pinned statement and its status. Check the pull request trigger, checkout, action revision, and failure handling. Run both checks against a trusted clone. In a disposable copy, change only the locked commit to one with another index. Confirm both checks reject the mismatch."
     },
     "review.commands": {
       "statement": "The Forum checks read the Vapor and Mac app checkouts. The local report includes passage edits. The release comparison lists claims whose selected sources changed.",
