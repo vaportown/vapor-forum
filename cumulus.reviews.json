@@ -80,7 +80,7 @@
   "review.spec": {
     "assessment": "supported",
     "date": "2026-12-14",
-    "evidence": "Cumulus 0.13.0 showed forum.hold.single as proposed at 4545ec6b1b. The native pin check and ci-check.sh passed. With only the lock commit changed to 96dcc8ce55, the local checksum passed and both pin checks rejected the index. Removing one retired name in a copy lowered only its count from 14 to 13.",
-    "fingerprint": "b4af3989661a5c16130a9bb6b2dbc4d29c0e1c1661d90725f8f8d810ff2f34dd"
+    "evidence": "Cumulus 0.13.0 showed forum.hold.single as proposed at 4545ec6b1b. The native check and ci-check.sh from action 4545ec6b1b accepted the pin and rejected the same index under 96dcc8ce55. Removing a counted name lowered only its ceiling from 14 to 13. The verify job runs on pull requests. Simulating action removal, a skipped step, a changed revision, or ignored failures reopened review.spec.",
+    "fingerprint": "df9638dbcb9285f227b2cc4bbacd8f601eeb66b9a99a2530be6e9eaa388c1194"
   }
 }
