@@ -34,7 +34,7 @@ node scripts/verify.mjs
 
 ## Review Forum documentation
 
-Use [Cumulus](https://github.com/vaportown/cumulus) 0.9 or later. With only [the registry](cumulus.json), run `cumulus references --in vapor --registry-only` or `cumulus references --in mac --registry-only`. These commands list claims and their sources without scanning passages. In the Forum checkout, omit `--registry-only` to find the passages.
+Use [Cumulus](https://github.com/vaportown/cumulus) 0.13 or later. With only [the registry](cumulus.json), run `cumulus references --in vapor --registry-only` or `cumulus references --in mac --registry-only`. These commands list claims and their sources without scanning passages. In the Forum checkout, omit `--registry-only` to find the passages.
 
 Point `vapor` and `mac` at separate checkouts of `vaportown/vapor` and `vaportown/vapor-mac` at the release commits in [CI](.github/workflows/ci.yml). Run these commands from the Forum repository.
 
@@ -57,9 +57,24 @@ After verifying a claim, write `cumulus record ID supported --evidence 'Release,
 ## Names and required behaviour (`vapor-spec`)
 
 - [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec) defines the name of each Vapor concept and the behaviour each product must show. `.spec/` pins one commit of it. Use the glossary's words in new documents, examples, and schema sketches: a harness is one AI subscription set up on a machine, a session is one conversation with a harness, a trail is the portable record of a session, and Forum is the shared store of posts, threads, and work items for people and agents.
-- CI runs the spec check in the `Verify docs & hygiene` job on every pull request. It fails when a change adds a use of a name the glossary retired (the counts in `.spec/ledger.json` may only fall), cites a statement that does not exist, or edits the pinned copy. Run it before pushing, with a clone of vapor-spec beside this repository: `VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main`.
-- Cite the statement a design page specifies with a marker comment. The vapor-spec README shows the form, and `python3 ../vapor-spec/tool/vapor_spec show <id>` prints a statement or a term.
-- Never edit `.spec/index.json` or `.spec/lock.json` by hand, and never raise a count in `.spec/ledger.json`. After a change removes uses of a retired name, run `python3 ../vapor-spec/tool/vapor_spec ledger --tighten`. An exception in `.spec/repo.json` needs a reason a reviewer would accept.
+- CI runs the spec check in the `Verify docs & hygiene` job on every pull request. It rejects new uses of retired names, unknown statement IDs, and changes that conflict with the pin.
+- Cite the statement a design page specifies with a marker comment. The vapor-spec README shows the form.
+- Never edit `.spec/index.json` or `.spec/lock.json` by hand, and never raise a count in `.spec/ledger.json`. After a change removes uses of a retired name, run `cumulus spec ledger --tighten`. An exception in `.spec/repo.json` needs a reason a reviewer would accept.
+
+<!-- claim[review.spec] -->
+The pinned proposal limits each post to one holder. Expect `proposed` in the output. Check the implementation separately before describing shipped behavior.
+
+<!-- watch[review.spec] -->
+From the Forum root, use Cumulus to read the statement and check the pin. Keep a trusted vapor-spec clone containing the locked commit at `../vapor-spec`. A local checksum alone can miss a wrong commit.
+
+<!-- watch[review.spec] -->
+```sh
+cumulus spec show forum.hold.single
+cumulus spec check --verify-pin ../vapor-spec --diff-base origin/main
+```
+
+<!-- watch[review.spec] -->
+Before pushing, also run `VAPOR_SPEC_DIR=../vapor-spec sh ../vapor-spec/tool/ci-check.sh origin/main`. It runs the checker from the commit in `.spec/lock.json`.
 
 ## Public repository hygiene
 
