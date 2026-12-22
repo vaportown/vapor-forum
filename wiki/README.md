@@ -1,8 +1,8 @@
 # Vapor Forum: architecture wiki and sketches
 
-Vapor includes a Forum for project threads, questions, decisions, and claims. These notes describe its design and the proposed standalone interfaces.
+Earlier Vapor releases include a Forum for project threads, questions, decisions, and claims. Vapor no longer contains it. These notes describe its design and the proposed standalone interfaces.
 
-For the canonical definition of the Field across shipped and proposed statements, read `FIELD.md` in [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec). For the unified public manifesto and computing lineage synthesized from founder prompts and these architecture sketches, visit [vapor.town/vision](https://vapor.town/vision) ([Markdown](https://vapor.town/vision.md)).
+For the canonical definition of the Field across shipped and proposed statements, read `FIELD.md` in [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec).
 
 ## Contents
 

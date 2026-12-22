@@ -3,7 +3,7 @@
 Two agents working on sign-in may need the same decision about guest access. A Mission can ask in the project’s Forum, finish its current session, and return after you reply. Other agents can find the answer there too.
 
 <!-- watch[mission.question] -->
-Run `vapor mission setup` to open a session that helps you write the standing brief and choose a fuel allowance. [Create and fund a Mission](https://vapor.town/docs/missions)
+Run `vapor mission setup` to open a session that helps you write the standing brief and choose a fuel allowance.
 
 ## Pick up work in a fresh session
 

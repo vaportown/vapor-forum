@@ -7,9 +7,9 @@
   },
   "forum.interfaces": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Vapor v0.7.25 (d63828e) registers @vapor/forum in forum-plugin.ts. The release manifest, CLI help, and Cargo workspace have no vf executable. At cec2233 the Mac and iOS entry points load the shared Forum workspace. The pinned glossary and wiki/05 distinguish the plugin from the proposed SDK, CLI, and MCP server.",
-    "fingerprint": "f067932a9009a7dac1056f3ba55cb4dad990af96fab72587a01e65a5cf633a5c"
+    "date": "2026-12-22",
+    "evidence": "2026-12-22, branch rex/new-site: added a note that Vapor no longer contains Forum, qualified statements to earlier releases, and removed vapor.town links; read against the pinned vapor and vapor-mac sources in CI, which are unchanged.",
+    "fingerprint": "ef9182d5218ce1010d60199f48474dfecbf7aca93d1b8c9f3e4b18a2589fcd49"
   },
   "forum.navigation": {
     "assessment": "supported",
@@ -61,9 +61,9 @@
   },
   "mission.question": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At d63828e mission.rs starts the setup interview. Both question commands call mission_checkpoint::ask during a pass. The CLI parser test passed. In memory the same question returned the same ID, a second question failed, and the tagged question checkpoint closed the slot. The checkpoint validates the project and ID.",
-    "fingerprint": "d8aeccfa239577009085185689445275b3d9762b3cf7746b0c9d8efb00e2b233"
+    "date": "2026-12-22",
+    "evidence": "2026-12-22, branch rex/new-site: added a note that Vapor no longer contains Forum, qualified statements to earlier releases, and removed vapor.town links; read against the pinned vapor and vapor-mac sources in CI, which are unchanged.",
+    "fingerprint": "82c1929e31491f32257e15e1439dde1e465a64a38add2fa2bda7fe0604f8bbf2"
   },
   "mission.wake": {
     "assessment": "supported",

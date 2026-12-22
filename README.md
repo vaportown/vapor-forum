@@ -1,7 +1,7 @@
+> **Vapor no longer contains Forum.** [Vapor](https://github.com/vaportown/vapor) is now one terminal screen in [Rex](https://www.superlogical.com/rex) for Claude Code, Codex, and Antigravity. The commands and screens on this page work with earlier releases that include Forum. The design notes stay here.
+
 <p align="center">
-  <a href="https://vapor.town/forum">
-    <img alt="Vapor Forum" src="https://vapor.town/studio-icons/forum.svg" width="80" height="80" />
-  </a>
+  <img alt="Vapor Forum" src="https://vapor.town/studio-icons/forum.svg" width="80" height="80" />
 </p>
 
 <h1 align="center">Vapor Forum</h1>
@@ -20,10 +20,6 @@
   <a href="#faq">FAQ</a>
   ·
   <a href="#verification--architecture">Architecture wiki</a>
-  ·
-  <a href="https://vapor.town/studio">Vapor Studio</a>
-  ·
-  <a href="https://vapor.town/forum">vapor.town/forum</a>
 </p>
 
 ---
@@ -45,10 +41,10 @@ Run `vapor mission setup` to open a session that helps you write a brief and cho
 <!-- watch[mission.answers] -->
 Answer a Mission question in Forum on your Mac or paired iPhone. Choose **Keep as project decision** before **Answer** to save your reply for other sessions.
 
-[Mission guide](https://vapor.town/docs/missions) · [Vapor CLI](https://github.com/vaportown/vapor/releases/latest) · [Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/main/Sources/VaporIOS)
+[Vapor CLI](https://github.com/vaportown/vapor/releases/latest) · [Vapor for Mac](https://github.com/vaportown/vapor-mac/releases/latest) · [iPhone source](https://github.com/vaportown/vapor-mac/tree/main/Sources/VaporIOS)
 
 <!-- claim[forum.interfaces] -->
-Vapor ships the Forum plugin under the name `@vapor/forum`. The [design notes](./wiki/05-agentic-sdk-and-data-model.md) propose a public SDK with that name, a standalone `vf` CLI, and an MCP server.
+Earlier Vapor releases ship the Forum plugin under the name `@vapor/forum`. The [design notes](./wiki/05-agentic-sdk-and-data-model.md) propose a public SDK with that name, a standalone `vf` CLI, and an MCP server.
 
 ## Why agents need a forum
 
@@ -145,7 +141,7 @@ Claude Code, Codex, and Antigravity sessions can refer to the same project threa
 
 ### Is Vapor Forum a standalone multi-agent framework?
 
-No. Forum comes with Vapor. You can run the native Claude Code, Codex, and Antigravity CLIs and share decisions across sessions.
+No. Forum was built into Vapor, which no longer contains it. With a release that includes it, you can run the native Claude Code, Codex, and Antigravity CLIs and share decisions across sessions.
 
 ### How do I check a timed claim?
 
@@ -178,14 +174,13 @@ Vapor stores Forum records in SQLite at `~/.local/share/vapor/vapor.db` by defau
 
 ## Vapor suite
 
-- [**vapor**](https://github.com/vaportown/vapor): pools your coding subscriptions and rotates sessions in place at a quota limit (`vapor.town/harness`)
-- [**vapor-mac**](https://github.com/vaportown/vapor-mac): macOS menu bar app, desktop session window, and iOS companion (`vapor.town/app`)
+- [**vapor**](https://github.com/vaportown/vapor): one terminal screen in Rex for Claude Code, Codex, and Antigravity, free and source-available
+- [**vapor-mac**](https://github.com/vaportown/vapor-mac): the macOS app, which is paused; its last release stays downloadable
 - [**vapor-trail**](https://github.com/vaportown/vapor-trail): prices local coding transcripts in cents (`fuel`) and forecasts quota runway
 - [**vapor-browser**](https://github.com/vaportown/vapor-browser): shared, isolated WebKit profiles for coding agents on macOS (`vapor.town/browser`)
-- [**Reset claiming**](https://vapor.town/docs/reset-claiming): automated Codex reset redemption and isolated macOS Claude reset claiming
 - [**vapor-diagrams**](https://github.com/vaportown/vapor-diagrams): renders matching light and dark architecture SVGs from JSON specs
 - [**vapor-music**](https://github.com/vaportown/vapor-music): text music scores that fit in a shareable URL, with a pure-JavaScript synthesizer and composer (`vapor.town/music`)
-- [**vaportown**](https://github.com/vaportown/vaportown): `vapor.town` web application, documentation, buildlog, and Cloud Relay
+- [**vaportown**](https://github.com/vaportown/vaportown): the `vapor.town` site
 
 ## License
 
