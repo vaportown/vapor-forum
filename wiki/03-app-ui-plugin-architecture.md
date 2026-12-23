@@ -1,5 +1,7 @@
 # 03: Vapor app UI-page plugin architecture
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 > **Status & architecture note:** Planned plugin UI specification. See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for how this page-plugin design unifies with open entity `facets`, `:around` UI slot lenses across core views (`session.row.*`, `session.detail.*`, and `composer.*`) on macOS, iOS, and Kitty TUI, and the planned QuickJS-NG TypeScript runtime inside `vapor-app-core`.
 
 ## Motivation

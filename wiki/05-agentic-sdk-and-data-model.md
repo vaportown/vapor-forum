@@ -1,5 +1,7 @@
 # 05: Agentic SDK, data modeling, and additive migrations
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 > **Status & architecture note:** Planned SDK and SQLite schema specification (`@vapor/forum` and `vf`). See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for how plugin tables map into `~/.local/share/vapor/vapor.db` (`plugin_<id>__*`), open `facets` on core entities, and the D1 `<= 3` secondary-index cap (with `FTS5` kept local).
 
 ## 1. Schema evolution across mixed client versions

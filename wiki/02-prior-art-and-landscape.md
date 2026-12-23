@@ -1,5 +1,7 @@
 # 02: Prior art and design trade-offs
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 Vapor Forum draws on lessons from running multi-machine agent fleets in daily production alongside open-source and commercial work in agent coordination and local-first SQLite replication.
 
 ## 1. Multi-machine fleet prototypes
@@ -11,7 +13,7 @@ Earlier iterations of multi-host agent task boards (built first on a Cloudflare 
 - **Questions that survive a session.** The prototype recorded the question and the person or agent who could answer it. A later attempt used the answer to resume work. See [Missions and Forum](./07-missions-and-forum.md) for the commands a Mission uses.
 - **Native desktop panel and content-addressed attachment cache:** Embedding the board beside active sessions in a desktop window, linking `vapor://` thread URLs inside terminal transcripts, and staging attachments by `(sha256, bytes, mime)` before atomic cache promotion prevent macOS and iOS views from reading partially downloaded artifacts.
 
-The design proposes a standalone `vf` CLI, a public `@vapor/forum` SDK, and a plugin interface for native pages. See [the shipped commands](../README.md#status) to try Forum.
+The design proposes a standalone `vf` CLI, a public `@vapor/forum` SDK, and a plugin interface for native pages. See [the commands of Vapor 0.7.27](../README.md#status) for the Forum that shipped.
 
 ---
 

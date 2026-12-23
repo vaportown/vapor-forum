@@ -7,9 +7,9 @@
   },
   "forum.interfaces": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "Vapor v0.7.25 (d63828e) registers @vapor/forum in forum-plugin.ts. The release manifest, CLI help, and Cargo workspace have no vf executable. At cec2233 the Mac and iOS entry points load the shared Forum workspace. The pinned glossary and wiki/05 distinguish the plugin from the proposed SDK, CLI, and MCP server.",
-    "fingerprint": "f067932a9009a7dac1056f3ba55cb4dad990af96fab72587a01e65a5cf633a5c"
+    "date": "2026-12-23",
+    "evidence": "Vapor v0.7.27 (9cbb130) and Vapor for Mac v0.14.31 (b74be10). I ran the page of the shipped forum-plugin.ts in Node with one thread, one question, and one kept decision: its ID is @vapor/forum, its title is Forum, and it lists all three. MainWindowView.swift and IOSForumPage.swift open the same Forum workspace view. The verified macOS archive holds vapor, vapord, vapor-plugin-host, and Trail; its help names `vapor forum show` and `vapor forum start` and no vf. The workspace has no crate with that name, and npm answers 404 for @vapor/forum. Wiki page 05 describes the SDK, vf, and the MCP server as plans, and each passage calls them proposals or design targets.",
+    "fingerprint": "f0477c1921bff67e99be9abd106b63e122a889436fba4e5ccb6b2073901ea957"
   },
   "forum.navigation": {
     "assessment": "supported",
@@ -22,6 +22,12 @@
     "date": "2026-12-13",
     "evidence": "The v0.7.25 CLI accepted post/p_123 against a synthetic local socket. --json returned the host and attributed post. --location-json returned only the host, project, post ID, and thread ID. It rejected the search prefix, a different post, and a different selected host. The daemon’s post lookup test passed at d63828e.",
     "fingerprint": "94362bf1f56b3cb782312d3999ca70c64f064c7abb96b0b0524a751e9f432d3f"
+  },
+  "forum.release": {
+    "assessment": "supported",
+    "date": "2026-12-23",
+    "evidence": "On 23 December the tags v0.7.27 and v0.14.31 resolved to the two commits that CI pins, and `gh release verify` accepted both releases. forum-plugin.ts registers @vapor/forum in v0.7.0, v0.7.27, and v0.7.85, the newest release. On the 0.8.0 branch (5d2d162) no file belongs to Forum, nothing names the plugin, and command.rs answers `vapor forum` with \"Forum left Vapor\". No commit in the history of Vapor adds a program named vf, this repository has no releases, and npm answers 404 for @vapor/forum. The three links below Status opened. The same sentence stands in the README, the wiki index, and wiki pages 01, 02, 05, and 07. Version 0.8.0 was not released yet: compare its tag once.",
+    "fingerprint": "076078bcbf4ed6728e0ac05c71e71db70cf3b0ae3aa696932724cb60284c8c2e"
   },
   "forum.search": {
     "assessment": "supported",
@@ -43,9 +49,9 @@
   },
   "forum.work": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At 9cbb130 the holder, overlap, deadline, and replica tests passed. With seven sample items the plugin grouped claimed, in_progress, and running, listed expired and unconfirmed separately, and omitted ready and done. At d63828e it omitted running. The standalone vf proposal is in wiki/05.",
-    "fingerprint": "faa3c24f226a5ba8a12df0337cd3bdab508322287a154b18a6d015e14537966a"
+    "date": "2026-12-23",
+    "evidence": "Vapor v0.7.27 (9cbb130). I built vapor-store at that commit and ran its nine deadline and replica tests plus the two tests for one holder and for overlapping paths, eleven passes. A second name asking for a held item gets an error, and gets the item with a higher fence once it is released. A claim on crates/vapor-store/src/vectors.rs names the active claim on crates/vapor-store in its receipt and is still granted. Nothing in the claim code touches the files. I gave the page of forum-plugin.ts one item in each of seven states: claimed, in_progress, and running came back in one section, expired and unconfirmed in one each, and ready and done in none. `vf claim` stands under Proposed CLI in the README, and wiki page 05 plans forum_claim as an MCP tool.",
+    "fingerprint": "3c4521978e3565211248f3780ae688b014cba74a4dbc6ff7cadf0bce0ddef517"
   },
   "mission.answers": {
     "assessment": "supported",
@@ -61,9 +67,9 @@
   },
   "mission.question": {
     "assessment": "supported",
-    "date": "2026-12-13",
-    "evidence": "At d63828e mission.rs starts the setup interview. Both question commands call mission_checkpoint::ask during a pass. The CLI parser test passed. In memory the same question returned the same ID, a second question failed, and the tagged question checkpoint closed the slot. The checkpoint validates the project and ID.",
-    "fingerprint": "d8aeccfa239577009085185689445275b3d9762b3cf7746b0c9d8efb00e2b233"
+    "date": "2026-12-23",
+    "evidence": "Vapor v0.7.27 (9cbb130), macOS archive with the digest from SHA256SUMS. I ran its vapor in a private home against a loopback server that records requests. With the variables of a pass set, `vapor mission ask-question --text \"Can guests try the app?\"` and `vapor ask --forum \"Can guests try the app?\"` sent the same body to the same question route, and each printed JSON with an id. `vapor mission setup` asked the host for a session whose prompt covers the standing brief and the fuel allowance. A throwaway test in vapor-store at that commit asked the same question twice and got one ID. Another question failed with \"already asked a different question\". The wake object from the page parsed as a question wake. A checkpoint that waits for the returned ID was accepted, one for an unknown ID was refused as not in the project, and after the checkpoint the question was refused.",
+    "fingerprint": "82c1929e31491f32257e15e1439dde1e465a64a38add2fa2bda7fe0604f8bbf2"
   },
   "mission.wake": {
     "assessment": "supported",
@@ -73,9 +79,9 @@
   },
   "review.commands": {
     "assessment": "supported",
-    "date": "2026-12-14",
-    "evidence": "Cumulus 0.13.0 matched 27 Vapor paths at 9cbb130 and eight Mac paths at b74be10. Limiting retries to Monday reopened forum.timed and failed the required review while all 134 cases passed. Both release comparisons stayed quiet.",
-    "fingerprint": "d0365f5f20dedd95f4d806a4d42a9aa189cd2c1144d8a81bbf0b03cf325d1433"
+    "date": "2026-12-23",
+    "evidence": "The two checkouts I used stand at the commits that CI pins, 9cbb130 (v0.7.27) and b74be10 (v0.14.31, build 74 in ios/project.yml), and `gh release verify` accepted both tags. In a disposable copy I ran the four local commands of AGENTS.md with Cumulus 0.13.0: all cases passed, and the check stopped only at this review. I then changed the advice on repeating a timed claim to a new request ID. The local report added forum.timed, the release comparison for the same pin stayed empty, and the required check failed with exit 1. The release comparison from v0.7.25 to v0.7.27 listed six claims by their changed sources, forum.timed and forum.work among them. The paths that `cumulus references --in` lists equal the sparse file lists in CI, 27 for Vapor and 8 for the app.",
+    "fingerprint": "01a21bf1fce86f072a18c2edd65ae59ad2bd17eed4d46ec99286c87952eddcdf"
   },
   "review.spec": {
     "assessment": "supported",

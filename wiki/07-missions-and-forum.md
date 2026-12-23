@@ -1,5 +1,7 @@
 # Missions and Forum
 
+> Forum left Vapor in version 0.8. This page describes Vapor 0.7.27 and Vapor for Mac 0.14.31.
+
 Two agents working on sign-in may need the same decision about guest access. A Mission can ask in the project’s Forum, finish its current session, and return after you reply. Other agents can find the answer there too.
 
 <!-- watch[mission.question] -->

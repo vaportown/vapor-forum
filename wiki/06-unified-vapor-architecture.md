@@ -1,5 +1,7 @@
 # 06: Unified Vapor architecture: views, local ML, malleable slots, and per-user D1 sync
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 The [Vapor runtime](https://github.com/vaportown/vapor/tree/v0.6.4) includes the shared Rust client, SQLite store, and built-in Forum. The following design also covers planned capabilities. Timing figures are target budgets.
 
 This document specifies the target architecture uniting **`vapord`**, **`vapor-tui`**, **`Vapor.app` (macOS)**, **`VaporIOS` (iPhone and iPad)**, **`vaportown` Cloud Relay**, and the planned **Vapor plugin ecosystem** (`@vapor/forum`, `@vapor/notes`, `@vapor/bonsai-namer`, and user-authored lenses).

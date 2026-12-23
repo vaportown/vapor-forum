@@ -1,5 +1,7 @@
 # 04: Managed SQLite and Cloudflare D1 sync, local embeddings, and GC
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 > **Architecture note:** See [06: Unified Vapor architecture](./06-unified-vapor-architecture.md) for the per-user isolated D1 (`vapor-u-<accountId>`) and Cloudflare R2 (`> 8 KB` blobs) storage split, trigger-deduplicated outbox, planned `EmbeddingGemma 2` multimodal `int8` and binary embeddings, and `$10/mo` unit-economics circuit breakers.
 
 Vapor's plugin storage layer is designed around a single operational rule: **local SQLite works offline with zero configuration, and enabling Vapor Pro replicates structured plugin tables across your devices via Cloudflare D1 without requiring you to operate a database, vector cluster, or sync server.**

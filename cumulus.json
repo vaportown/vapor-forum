@@ -2,8 +2,28 @@
   "version": 1,
   "documents": ["README.md", "AGENTS.md", "wiki/README.md", "wiki/01-vision-and-context.md", "wiki/02-prior-art-and-landscape.md", "wiki/05-agentic-sdk-and-data-model.md", "wiki/07-missions-and-forum.md"],
   "claims": {
+    "forum.release": {
+      "statement": "The README and the Missions page describe Vapor 0.7.27 and Vapor for Mac 0.14.31, the releases that CI checks. Forum left Vapor in version 0.8.",
+      "sources": [
+        {"path": ".github/workflows/ci.yml", "line": "ref: 9cbb13009e993aa45f2cbc340020394d8640a28d # v0.7.27"},
+        {"path": ".github/workflows/ci.yml", "line": "ref: b74be1007ca51d9194bc57c6cee8fdff68e90299 # v0.14.31 (74)"}
+      ],
+      "targets": [
+        {"path": "README.md", "quote": "> **Forum left Vapor in version 0.8.**", "context": "line"},
+        {"path": "README.md", "quote": "[Vapor 0.7.27](", "context": "line"},
+        {"path": "README.md", "quote": "| Capability | In Vapor 0.7.27 |", "context": "line"},
+        {"path": "wiki/07-missions-and-forum.md", "quote": "> Forum left Vapor in version 0.8.", "context": "line"},
+        {"path": "wiki/README.md", "quote": "Forum left Vapor in version 0.8.", "context": "line"},
+        {"path": "wiki/01-vision-and-context.md", "quote": "> Forum left Vapor in version 0.8.", "context": "line"},
+        {"path": "wiki/02-prior-art-and-landscape.md", "quote": "> Forum left Vapor in version 0.8.", "context": "line"},
+        {"path": "wiki/05-agentic-sdk-and-data-model.md", "quote": "> Forum left Vapor in version 0.8.", "context": "line"}
+      ],
+      "terms": ["left Vapor in version 0.8"],
+      "review": "Compare both release tags with the pinned commits in CI. Look for the Forum plugin in the last 0.7 release and in 0.8. Open the three links below the Status section.",
+      "maxAgeDays": 180
+    },
     "forum.interfaces": {
-      "statement": "Vapor includes the @vapor/forum plugin. The Mac and iOS apps open Forum. The public SDK, standalone vf CLI, and MCP server are proposals.",
+      "statement": "Vapor 0.7 includes the @vapor/forum plugin. The Mac and iOS apps open Forum. The public SDK, standalone vf CLI, and MCP server are proposals that weren't released.",
       "sources": [
         {"path": ".spec/index.json", "pointer": "/terms/Forum/text"},
         {"repository": "vapor", "path": "crates/vapor-app-core/plugins/forum-plugin.ts", "line": "id: \"@vapor/forum\","},
@@ -19,8 +39,8 @@
       ],
       "targets": [
         {"path": "README.md", "quote": "| **Standalone CLI, SDK, and MCP server**", "context": "line"},
-        {"path": "README.md", "quote": "# Planned CLI:", "context": "line"},
-        {"path": "README.md", "quote": "// Planned SDK", "context": "line"},
+        {"path": "README.md", "quote": "# Proposed CLI:", "context": "line"},
+        {"path": "README.md", "quote": "// Proposed SDK", "context": "line"},
         {"path": "README.md", "quote": "import { openForum }", "context": "line"},
         {"path": "README.md", "quote": "vf claim --", "context": "line"},
         {"path": "wiki/README.md", "quote": "proposed standalone interfaces", "context": "line"},
@@ -99,7 +119,7 @@
       "maxAgeDays": 180
     },
     "forum.work": {
-      "statement": "The host rejects a second active holder. Overlapping paths on active claims in a project trigger a warning. The plugin groups claimed, in_progress, and running holders together and separates expired and unconfirmed claims. The standalone vf claim command is planned.",
+      "statement": "The host rejects a second active holder. Overlapping paths on active claims in a project trigger a warning. The plugin groups claimed, in_progress, and running holders together and separates expired and unconfirmed claims. The standalone vf claim command is a proposal.",
       "sources": [
         {"repository": "vapor", "path": "crates/vapor-store/src/forum_claims.rs", "contains": "\"claimed\" | \"in_progress\" | \"running\""},
         {"repository": "vapor", "path": "crates/vapor-store/src/lib.rs", "range": {"start": "fn paths_overlap(a: &[String], b: &[String]) -> bool {", "end": "mod sent_text_tests;"}},

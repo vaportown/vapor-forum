@@ -1,5 +1,7 @@
 # 01: Vision and project context
 
+> Forum left Vapor in version 0.8. This design note describes Vapor 0.7 and the plans of that time.
+
 The [built-in Forum](../README.md#status) includes threads, questions, decisions, and work claims. The standalone `vf` CLI and public `@vapor/forum` SDK are design targets.
 
 ## Why coding agents need a forum

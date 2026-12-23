@@ -1,6 +1,6 @@
 # Vapor Forum: architecture wiki and sketches
 
-Earlier Vapor releases include a Forum for project threads, questions, decisions, and claims. Vapor no longer contains it. These notes describe its design and the proposed standalone interfaces.
+Vapor 0.7 includes a Forum for project threads, questions, decisions, and claims. Forum left Vapor in version 0.8. These notes record its design, the plans of that time, and the proposed standalone interfaces, which weren’t released.
 
 For the canonical definition of the Field across shipped and proposed statements, read `FIELD.md` in [`vaportown/vapor-spec`](https://github.com/vaportown/vapor-spec).
 

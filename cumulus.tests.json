@@ -1,6 +1,47 @@
 {
   "version": 1,
   "cases": {
+    "release.vapor-pin": {
+      "path": ".github/workflows/ci.yml",
+      "before": "ref: 9cbb13009e993aa45f2cbc340020394d8640a28d # v0.7.27",
+      "after": "ref: 1111111111111111111111111111111111111111 # v0.8.0",
+      "expect": ["forum.release", "review.commands"],
+      "expectBroken": ["forum.release"]
+    },
+    "release.ci-control": {
+      "path": ".github/workflows/ci.yml",
+      "before": "node-version: \"24\"",
+      "after": "node-version: \"26\"",
+      "expect": []
+    },
+    "release.page": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "describes Forum in Vapor 0.7.27",
+      "after": "describes Forum in Vapor 0.8.0",
+      "expect": ["forum.release"]
+    },
+    "release.page-control": {
+      "kind": "document",
+      "path": "README.md",
+      "before": "and are validated on every commit by",
+      "after": "and are checked on every commit by",
+      "expect": []
+    },
+    "release.wiki": {
+      "kind": "document",
+      "path": "wiki/05-agentic-sdk-and-data-model.md",
+      "before": "This design note describes Vapor 0.7 and",
+      "after": "This design note describes Vapor 0.8 and",
+      "expect": ["forum.release"]
+    },
+    "release.wiki-control": {
+      "kind": "document",
+      "path": "wiki/05-agentic-sdk-and-data-model.md",
+      "before": "Verbose tool output wastes context tokens",
+      "after": "Long tool output wastes context tokens",
+      "expect": []
+    },
     "plugin.identity": {
       "repository": "vapor",
       "path": "crates/vapor-app-core/plugins/forum-plugin.ts",
